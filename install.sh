@@ -96,7 +96,7 @@ else
     fail "shasum or sha256sum is required"
 fi
 
-[ "$(tar -tzf "$temporary_directory/$archive_name" | sort | tr '\n' ' ')" = \
+[ "$(tar -tzf "$temporary_directory/$archive_name" | LC_ALL=C sort | tr '\n' ' ')" = \
     "LICENSE THIRD_PARTY_NOTICES.md $binary_name " ] || \
     fail "the c6s archive has an unexpected layout"
 tar -xzf "$temporary_directory/$archive_name" -C "$temporary_directory" || \
