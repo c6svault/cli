@@ -94,7 +94,8 @@ c6s item delete VAULT/ITEM_ID --remote --yes
 `edit`, `policy` and `group` take such an item too. None of this needs an approval. What you can
 change follows your role in the vault, and the CLI can't read a value. Open a vault in c6s on
 your iPhone once before you use it here, and again after it got a new key: the iPhone then gives
-this CLI the key that reads names and seals new values.
+this CLI the key that reads names and seals new values. A vault marked `only you` is your own; nobody else in
+the organization uses it.
 
 An approved process and one-time codes take these items as well
 (RFC 0031).

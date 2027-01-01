@@ -96,20 +96,25 @@ func describeOrganizationVaults(organizations []listedOrganization) string {
 		fmt.Fprintf(&out, "%s  %q\n", organization.ID, organization.Name)
 		unnamed := 0
 		for _, vault := range organization.Vaults {
-			if vault.Name == nil {
+			if vault.Name == nil && !vault.Employee {
 				unnamed++
 			}
 		}
 		for _, vault := range organization.Vaults {
-			// As the app shows a vault without a name (RFC 0028).
-			name := "Default vault"
-			if unnamed > 1 {
+			// As the app shows a vault without a name (RFC 0028, RFC 0035).
+			name := "Everyone"
+			if vault.Employee {
+				name = "Employee"
+			} else if unnamed > 1 {
 				name = "Vault " + vault.ID[len(vault.ID)-6:]
 			}
 			if vault.Name != nil {
 				name = fmt.Sprintf("%q", *vault.Name)
 			} else if !vault.Readable {
 				name = "(open this vault in c6s on your iPhone once, so that this CLI can read it)"
+			}
+			if vault.Employee {
+				name += "  only you"
 			}
 			fmt.Fprintf(&out, "  %s/%s  %s  %s\n", organization.ID, vault.ID, vault.Role, name)
 			// A server without teams tells no direct role at all.

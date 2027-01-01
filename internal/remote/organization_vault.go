@@ -38,13 +38,15 @@ const (
 var organizationPerson = regexp.MustCompile(`^usr_[0-9A-HJKMNP-TV-Z]{26}$`)
 
 // OrganizationVault is a vault that the owner can open. Name is nil when it has none, and
-// Readable is false when this CLI has no key for it yet.
+// Readable is false when this CLI has no key for it yet. Employee is a vault that only the
+// owner uses (RFC 0035).
 type OrganizationVault struct {
 	ID                   string               `json:"id"`
 	Name                 *string              `json:"name,omitempty"`
 	Role                 string               `json:"role"`
 	Readable             bool                 `json:"readable"`
 	KeyChangeRecommended bool                 `json:"keyChangeRecommended,omitempty"`
+	Employee             bool                 `json:"employee,omitempty"`
 	People               []OrganizationPerson `json:"people,omitempty"`
 }
 
@@ -61,6 +63,7 @@ type organizationVaultWire struct {
 	Format               int    `json:"format"`
 	Epoch                uint64 `json:"epoch"`
 	KeyChangeRecommended bool   `json:"keyChangeRecommended"`
+	Employee             bool   `json:"employee,omitempty"`
 }
 
 func (v organizationVaultWire) valid() bool {
@@ -122,7 +125,7 @@ func (s *VaultService) OrganizationVaults(ctx context.Context, profile account.P
 		if err != nil && readable {
 			return nil, err
 		}
-		vault := OrganizationVault{ID: state.ID, Role: access.state.Role, Readable: readable, KeyChangeRecommended: access.state.KeyChangeRecommended, People: access.people}
+		vault := OrganizationVault{ID: state.ID, Role: access.state.Role, Readable: readable, KeyChangeRecommended: access.state.KeyChangeRecommended, Employee: access.state.Employee, People: access.people}
 		if readable {
 			if vault.Name, err = s.organizationVaultName(ctx, access); err != nil {
 				return nil, err
