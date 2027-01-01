@@ -234,6 +234,11 @@ func TestOrganizationVaultNameIsNoItem(t *testing.T) {
 	if named() != nil {
 		t.Fatal("a name from nowhere")
 	}
+	h.state.Employee = true
+	if vaults, err := service.OrganizationVaults(ctx, profile, token, sharedVault.OrganizationID); err != nil || !vaults[0].Employee {
+		t.Fatal("the owner's own vault", vaults, err)
+	}
+	h.state.Employee = false
 	// Only an iPhone writes the name, so the test seals it itself.
 	access, err := service.openOrganizationVault(ctx, profile, token, sharedVault)
 	if err != nil {

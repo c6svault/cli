@@ -173,7 +173,11 @@ func TestOrganizationVaultListIsQuotedAndNeedsNoApproval(t *testing.T) {
 	if text := describeOrganizationVaults([]listedOrganization{{teamOrganization, "x", []remote.OrganizationVault{{ID: "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV", Role: "manage", Readable: true, People: []remote.OrganizationPerson{{UserID: teamPerson, Role: "view"}}}}}}); strings.Contains(text, "through a team") {
 		t.Fatal("a server without teams", text)
 	}
-	if text := describeOrganizationVaults([]listedOrganization{{teamOrganization, "x", []remote.OrganizationVault{{ID: "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV", Role: "view", Readable: true}}}}); !strings.Contains(text, "Default vault") {
+	if text := describeOrganizationVaults([]listedOrganization{{teamOrganization, "x", []remote.OrganizationVault{{ID: "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV", Role: "view", Readable: true}}}}); !strings.Contains(text, "Everyone") || strings.Contains(text, "only you") {
+		t.Fatal(text)
+	}
+	own := remote.OrganizationVault{ID: "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW", Role: "manage", Readable: true, Employee: true}
+	if text := describeOrganizationVaults([]listedOrganization{{teamOrganization, "x", []remote.OrganizationVault{own, {ID: "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV", Role: "edit", Readable: true}}}}); !strings.Contains(text, "manage  Employee  only you\n") || !strings.Contains(text, "edit  Everyone\n") {
 		t.Fatal(text)
 	}
 }
