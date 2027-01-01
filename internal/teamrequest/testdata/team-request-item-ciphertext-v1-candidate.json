@@ -1,0 +1,131 @@
+{
+  "profile": "rfc0016-item-ciphertext-pair-v1-candidate",
+  "warning": "PUBLIC SYNTHETIC NON-PRODUCTION KEYS/NONCES. Pair codec checks framing only, not GCM or policy.",
+  "syntheticContext": {
+    "organizationId": "team-demo",
+    "vaultId": "vault-demo",
+    "itemId": "item-demo",
+    "revision": "3",
+    "metadataKeyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "secretKeyHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "metadataPlaintextHex": "7b2264656d6f223a226d65746164617461227d",
+    "secretPlaintextHex": "7b2264656d6f223a22736563726574227d"
+  },
+  "vectors": [
+    {
+      "name": "synthetic-rfc0002-pair",
+      "metadataEnvelope": "6336732e6974656d2e656e76656c6f70652e76310001000102030405060708090a0b3c20b27ea88ae021af2cf2ffd08d1919e2f4fa4cd19e5b13747346cc1ee1c6e4408dad",
+      "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e763100020c0d0e0f101112131415161799182a5059522285fc26819780b097e5d3995656974ebf7a04d0b565b6df0ea059",
+      "preimageHex": "6336732e7465616d2d726571756573742e6974656d2d636970686572746578742e7631000101000000456336732e6974656d2e656e76656c6f70652e76310001000102030405060708090a0b3c20b27ea88ae021af2cf2ffd08d1919e2f4fa4cd19e5b13747346cc1ee1c6e4408dad000000436336732e6974656d2e656e76656c6f70652e763100020c0d0e0f101112131415161799182a5059522285fc26819780b097e5d3995656974ebf7a04d0b565b6df0ea059",
+      "digestHex": "2a6dde8f7604dbb432981295136e6662554e5b9aad5db042abd3d3f39a3dc6b7"
+    },
+    {
+      "name": "minimum-empty-ciphertexts",
+      "metadataEnvelope": "6336732e6974656d2e656e76656c6f70652e7631000100000000000000000000000000000000000000000000000000000000",
+      "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e76310002ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "preimageHex": "6336732e7465616d2d726571756573742e6974656d2d636970686572746578742e7631000101000000326336732e6974656d2e656e76656c6f70652e7631000100000000000000000000000000000000000000000000000000000000000000326336732e6974656d2e656e76656c6f70652e76310002ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "digestHex": "3398e2dedc28e241dff8205df12da143facb3c51686bfb1b570c270b15156936"
+    }
+  ],
+  "boundaryRecipes": [
+    {
+      "name": "both-maximum",
+      "metadataLength": 65536,
+      "metadataFillByte": 90,
+      "secretLength": 65536,
+      "secretFillByte": 165,
+      "preimageLength": 131118,
+      "digestHex": "5cbb28fb09c88af52ffdef1b24bd4ce80cbd7aa9826bf41028ce308c69f3aac8"
+    },
+    {
+      "name": "metadata-maximum",
+      "metadataLength": 65536,
+      "metadataFillByte": 90,
+      "secretLength": 50,
+      "secretFillByte": 165,
+      "preimageLength": 65632,
+      "digestHex": "69106d5c95e2f945fce5ecb14d870eee671c3d75ac2819b45c50c36a1018863f"
+    },
+    {
+      "name": "secret-maximum",
+      "metadataLength": 50,
+      "metadataFillByte": 90,
+      "secretLength": 65536,
+      "secretFillByte": 165,
+      "preimageLength": 65632,
+      "digestHex": "5d19fd7decd3594756b314da6274f29c28834113397d6d53a5e60ece7fa823f0"
+    }
+  ],
+  "reject": [
+    {
+      "name": "empty-metadata",
+      "pair": {
+        "metadataEnvelope": "",
+        "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e763100020c0d0e0f101112131415161799182a5059522285fc26819780b097e5d3995656974ebf7a04d0b565b6df0ea059"
+      }
+    },
+    {
+      "name": "empty-secret",
+      "pair": {
+        "metadataEnvelope": "6336732e6974656d2e656e76656c6f70652e76310001000102030405060708090a0b3c20b27ea88ae021af2cf2ffd08d1919e2f4fa4cd19e5b13747346cc1ee1c6e4408dad",
+        "secretEnvelope": ""
+      }
+    },
+    {
+      "name": "undersized-metadata",
+      "pair": {
+        "metadataEnvelope": "6336732e6974656d2e656e76656c6f70652e76310001000000000000000000000000000000000000000000000000000000",
+        "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e763100020c0d0e0f101112131415161799182a5059522285fc26819780b097e5d3995656974ebf7a04d0b565b6df0ea059"
+      }
+    },
+    {
+      "name": "undersized-secret",
+      "pair": {
+        "metadataEnvelope": "6336732e6974656d2e656e76656c6f70652e76310001000102030405060708090a0b3c20b27ea88ae021af2cf2ffd08d1919e2f4fa4cd19e5b13747346cc1ee1c6e4408dad",
+        "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e76310002000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "wrong-metadata-class",
+      "pair": {
+        "metadataEnvelope": "6336732e6974656d2e656e76656c6f70652e7631000200000000000000000000000000000000000000000000000000000000",
+        "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e763100020c0d0e0f101112131415161799182a5059522285fc26819780b097e5d3995656974ebf7a04d0b565b6df0ea059"
+      }
+    },
+    {
+      "name": "wrong-secret-class",
+      "pair": {
+        "metadataEnvelope": "6336732e6974656d2e656e76656c6f70652e76310001000102030405060708090a0b3c20b27ea88ae021af2cf2ffd08d1919e2f4fa4cd19e5b13747346cc1ee1c6e4408dad",
+        "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e7631000100000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "wrong-metadata-domain",
+      "pair": {
+        "metadataEnvelope": "5836732e6974656d2e656e76656c6f70652e76310001000102030405060708090a0b3c20b27ea88ae021af2cf2ffd08d1919e2f4fa4cd19e5b13747346cc1ee1c6e4408dad",
+        "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e763100020c0d0e0f101112131415161799182a5059522285fc26819780b097e5d3995656974ebf7a04d0b565b6df0ea059"
+      }
+    },
+    {
+      "name": "wrong-secret-domain",
+      "pair": {
+        "metadataEnvelope": "6336732e6974656d2e656e76656c6f70652e76310001000102030405060708090a0b3c20b27ea88ae021af2cf2ffd08d1919e2f4fa4cd19e5b13747346cc1ee1c6e4408dad",
+        "secretEnvelope": "5836732e6974656d2e656e76656c6f70652e763100020c0d0e0f101112131415161799182a5059522285fc26819780b097e5d3995656974ebf7a04d0b565b6df0ea059"
+      }
+    },
+    {
+      "name": "base64-text-metadata",
+      "pair": {
+        "metadataEnvelope": "597a5a7a4c6d6c305a5730755a5735325a57787663475575646a45",
+        "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e763100020c0d0e0f101112131415161799182a5059522285fc26819780b097e5d3995656974ebf7a04d0b565b6df0ea059"
+      }
+    },
+    {
+      "name": "swapped-envelopes",
+      "pair": {
+        "metadataEnvelope": "6336732e6974656d2e656e76656c6f70652e763100020c0d0e0f101112131415161799182a5059522285fc26819780b097e5d3995656974ebf7a04d0b565b6df0ea059",
+        "secretEnvelope": "6336732e6974656d2e656e76656c6f70652e76310001000102030405060708090a0b3c20b27ea88ae021af2cf2ffd08d1919e2f4fa4cd19e5b13747346cc1ee1c6e4408dad"
+      }
+    }
+  ]
+}

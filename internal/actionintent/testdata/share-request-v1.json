@@ -1,0 +1,518 @@
+{
+  "comment": "Public synthetic interoperability data.",
+  "accepted": [
+    {
+      "name": "every field, one view, one day",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "named fields",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400,
+        "fieldIds": [
+          "password",
+          "fld_111111111111111111111111"
+        ]
+      }
+    },
+    {
+      "name": "no view limit",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "ten recipients, longest lifetime",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "p0@example.com",
+          "p1@example.com",
+          "p2@example.com",
+          "p3@example.com",
+          "p4@example.com",
+          "p5@example.com",
+          "p6@example.com",
+          "p7@example.com",
+          "p8@example.com",
+          "p9@example.com"
+        ],
+        "maxViews": 100,
+        "lifetimeSeconds": 2592000
+      }
+    },
+    {
+      "name": "shortest lifetime",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 300
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "name": "no item",
+      "share": {
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "malformed item ID",
+      "share": {
+        "itemId": "itm_short",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "no revision",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "revision zero",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 0,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "no named field",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400,
+        "fieldIds": []
+      }
+    },
+    {
+      "name": "one field twice",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400,
+        "fieldIds": [
+          "a",
+          "a"
+        ]
+      }
+    },
+    {
+      "name": "empty field ID",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400,
+        "fieldIds": [
+          ""
+        ]
+      }
+    },
+    {
+      "name": "101 fields",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400,
+        "fieldIds": [
+          "f0",
+          "f1",
+          "f2",
+          "f3",
+          "f4",
+          "f5",
+          "f6",
+          "f7",
+          "f8",
+          "f9",
+          "f10",
+          "f11",
+          "f12",
+          "f13",
+          "f14",
+          "f15",
+          "f16",
+          "f17",
+          "f18",
+          "f19",
+          "f20",
+          "f21",
+          "f22",
+          "f23",
+          "f24",
+          "f25",
+          "f26",
+          "f27",
+          "f28",
+          "f29",
+          "f30",
+          "f31",
+          "f32",
+          "f33",
+          "f34",
+          "f35",
+          "f36",
+          "f37",
+          "f38",
+          "f39",
+          "f40",
+          "f41",
+          "f42",
+          "f43",
+          "f44",
+          "f45",
+          "f46",
+          "f47",
+          "f48",
+          "f49",
+          "f50",
+          "f51",
+          "f52",
+          "f53",
+          "f54",
+          "f55",
+          "f56",
+          "f57",
+          "f58",
+          "f59",
+          "f60",
+          "f61",
+          "f62",
+          "f63",
+          "f64",
+          "f65",
+          "f66",
+          "f67",
+          "f68",
+          "f69",
+          "f70",
+          "f71",
+          "f72",
+          "f73",
+          "f74",
+          "f75",
+          "f76",
+          "f77",
+          "f78",
+          "f79",
+          "f80",
+          "f81",
+          "f82",
+          "f83",
+          "f84",
+          "f85",
+          "f86",
+          "f87",
+          "f88",
+          "f89",
+          "f90",
+          "f91",
+          "f92",
+          "f93",
+          "f94",
+          "f95",
+          "f96",
+          "f97",
+          "f98",
+          "f99",
+          "f100"
+        ]
+      }
+    },
+    {
+      "name": "null fields",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400,
+        "fieldIds": null
+      }
+    },
+    {
+      "name": "no recipients",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "empty recipients",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "eleven recipients",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "p00@example.com",
+          "p01@example.com",
+          "p02@example.com",
+          "p03@example.com",
+          "p04@example.com",
+          "p05@example.com",
+          "p06@example.com",
+          "p07@example.com",
+          "p08@example.com",
+          "p09@example.com",
+          "p10@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "unsorted recipients",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "b@example.com",
+          "a@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "one recipient twice",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "a@example.com",
+          "a@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "uppercase recipient",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "Person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "recipient with a name",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "a <a@example.com>"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "recipient without a domain",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "a@b"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "zero views",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 0,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "101 views",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 101,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "null views",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": null,
+        "lifetimeSeconds": 86400
+      }
+    },
+    {
+      "name": "no lifetime",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1
+      }
+    },
+    {
+      "name": "lifetime too short",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 299
+      }
+    },
+    {
+      "name": "lifetime too long",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 2592001
+      }
+    },
+    {
+      "name": "unknown member",
+      "share": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "revision": 4,
+        "recipients": [
+          "person@example.com"
+        ],
+        "maxViews": 1,
+        "lifetimeSeconds": 86400,
+        "title": "x"
+      }
+    }
+  ],
+  "resultDocument": {
+    "schemaVersion": 1,
+    "values": {
+      "link": "https://share.c6svault.com/share/#AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "attachments": {},
+    "otp": {}
+  },
+  "rejectedLinks": [
+    {
+      "name": "another host",
+      "link": "https://example.com/share/#AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "name": "no key",
+      "link": "https://share.c6svault.com/share/#AAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "name": "short key",
+      "link": "https://share.c6svault.com/share/#AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "name": "key outside the fragment",
+      "link": "https://share.c6svault.com/share/?AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "name": "extra text",
+      "link": "https://share.c6svault.com/share/#AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+    },
+    {
+      "name": "terminal control",
+      "link": "https://share.c6svault.com/share/#AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\u001b[0m"
+    }
+  ]
+}

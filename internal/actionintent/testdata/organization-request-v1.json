@@ -1,0 +1,1236 @@
+{
+  "comment": "Public synthetic interoperability data.",
+  "personal": {
+    "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+    "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAP"
+  },
+  "accepted": [
+    {
+      "name": "a new vault",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "개발"
+        }
+      ]
+    },
+    {
+      "name": "another name",
+      "actions": [
+        {
+          "op": "renameVault",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "name": "Finance"
+        }
+      ]
+    },
+    {
+      "name": "remove a person",
+      "actions": [
+        {
+          "op": "removePerson",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "userId": "usr_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      ]
+    },
+    {
+      "name": "a move in one organization",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAE"
+        }
+      ]
+    },
+    {
+      "name": "a move from the Personal vault",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAP"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAE"
+        }
+      ]
+    },
+    {
+      "name": "a move to the Personal vault",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAP"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAE"
+        }
+      ]
+    },
+    {
+      "name": "a move to another organization",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAX"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAE"
+        }
+      ]
+    },
+    {
+      "name": "eight items",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A1",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B1"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A2",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B2"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A3",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B3"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A4",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B4"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A5",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B5"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A6",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B6"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A7",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B7"
+        }
+      ]
+    },
+    {
+      "name": "a name of 256 bytes",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "a new team",
+      "actions": [
+        {
+          "op": "createTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "개발"
+        }
+      ]
+    },
+    {
+      "name": "another team name",
+      "actions": [
+        {
+          "op": "renameTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "Platform"
+        }
+      ]
+    },
+    {
+      "name": "delete a team",
+      "actions": [
+        {
+          "op": "deleteTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      ]
+    },
+    {
+      "name": "add to a team",
+      "actions": [
+        {
+          "op": "addToTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "userId": "usr_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      ]
+    },
+    {
+      "name": "remove from a team",
+      "actions": [
+        {
+          "op": "removeFromTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "userId": "usr_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      ]
+    },
+    {
+      "name": "give a team a vault",
+      "actions": [
+        {
+          "op": "giveTeamVault",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "role": "edit"
+        }
+      ]
+    },
+    {
+      "name": "take a vault from a team",
+      "actions": [
+        {
+          "op": "takeTeamVault",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "name": "no list",
+      "actions": null
+    },
+    {
+      "name": "no action",
+      "actions": []
+    },
+    {
+      "name": "nine actions",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A1",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B1"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A2",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B2"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A3",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B3"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A4",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B4"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A5",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B5"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A6",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B6"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A7",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B7"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A8",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B8"
+        }
+      ]
+    },
+    {
+      "name": "unknown action",
+      "actions": [
+        {
+          "op": "addPerson",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "userId": "usr_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      ]
+    },
+    {
+      "name": "an inherited member as an action",
+      "actions": [
+        {
+          "op": "toString"
+        }
+      ]
+    },
+    {
+      "name": "a list",
+      "actions": [
+        {
+          "op": "list"
+        }
+      ]
+    },
+    {
+      "name": "a new item",
+      "actions": [
+        {
+          "op": "createItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAB",
+          "title": "Synthetic login",
+          "kind": "login"
+        }
+      ]
+    },
+    {
+      "name": "an edit",
+      "actions": [
+        {
+          "op": "editItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAB",
+          "revision": 4,
+          "title": "Renamed"
+        }
+      ]
+    },
+    {
+      "name": "a deletion",
+      "actions": [
+        {
+          "op": "deleteItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAB",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "name": "a new vault with an item",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "Finance"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        }
+      ]
+    },
+    {
+      "name": "two names",
+      "actions": [
+        {
+          "op": "renameVault",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "name": "Finance"
+        },
+        {
+          "op": "renameVault",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "name": "Finance"
+        }
+      ]
+    },
+    {
+      "name": "unknown member",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0",
+          "title": "Renamed"
+        }
+      ]
+    },
+    {
+      "name": "a missing member",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a null member",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": null
+        }
+      ]
+    },
+    {
+      "name": "a vault without its organization",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        }
+      ]
+    },
+    {
+      "name": "a vault with another member",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "name": "Finance"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        }
+      ]
+    },
+    {
+      "name": "a malformed vault ID",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_1"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        }
+      ]
+    },
+    {
+      "name": "a malformed item ID",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_1",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        }
+      ]
+    },
+    {
+      "name": "a malformed user ID",
+      "actions": [
+        {
+          "op": "removePerson",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "userId": "person@example.com"
+        }
+      ]
+    },
+    {
+      "name": "revision zero",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 0,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        }
+      ]
+    },
+    {
+      "name": "a revision as text",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": "1",
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        }
+      ]
+    },
+    {
+      "name": "one item twice",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B1"
+        }
+      ]
+    },
+    {
+      "name": "a copy with the ID of another item",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        },
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A1",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50A0"
+        }
+      ]
+    },
+    {
+      "name": "a copy with its own ID",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD"
+        }
+      ]
+    },
+    {
+      "name": "a move to the same vault",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAE"
+        }
+      ]
+    },
+    {
+      "name": "a new vault in the Personal organization",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+          "name": "개발"
+        }
+      ]
+    },
+    {
+      "name": "a move to another vault of the Personal organization",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAE"
+        }
+      ]
+    },
+    {
+      "name": "a new name for the Personal vault",
+      "actions": [
+        {
+          "op": "renameVault",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAP"
+          },
+          "name": "Finance"
+        }
+      ]
+    },
+    {
+      "name": "the name of a vault as an item",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G50B0"
+        }
+      ]
+    },
+    {
+      "name": "a copy over the name of the target vault",
+      "actions": [
+        {
+          "op": "moveItem",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "revision": 1,
+          "target": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          },
+          "newItemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+        }
+      ]
+    },
+    {
+      "name": "an empty name",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": ""
+        }
+      ]
+    },
+    {
+      "name": "a blank name",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "  "
+        }
+      ]
+    },
+    {
+      "name": "a name with a space at its end",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "Finance "
+        }
+      ]
+    },
+    {
+      "name": "a name with two lines",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "a\nb"
+        }
+      ]
+    },
+    {
+      "name": "a name that is too long",
+      "actions": [
+        {
+          "op": "createVault",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "a team in the Personal vault's organization",
+      "actions": [
+        {
+          "op": "createTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+          "name": "Dev"
+        }
+      ]
+    },
+    {
+      "name": "a team id of another kind",
+      "actions": [
+        {
+          "op": "deleteTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "teamId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      ]
+    },
+    {
+      "name": "an unknown team role",
+      "actions": [
+        {
+          "op": "giveTeamVault",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "role": "owner"
+        }
+      ]
+    },
+    {
+      "name": "a team for the Personal vault",
+      "actions": [
+        {
+          "op": "giveTeamVault",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAP"
+          },
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "role": "edit"
+        }
+      ]
+    },
+    {
+      "name": "two people at once",
+      "actions": [
+        {
+          "op": "addToTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "userId": "usr_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        },
+        {
+          "op": "addToTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "userId": "usr_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+        }
+      ]
+    },
+    {
+      "name": "a team without a role",
+      "actions": [
+        {
+          "op": "giveTeamVault",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      ]
+    },
+    {
+      "name": "a team name with a line break",
+      "actions": [
+        {
+          "op": "renameTeam",
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "teamId": "grp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "a\nb"
+        }
+      ]
+    }
+  ],
+  "acceptedResults": [
+    {
+      "name": "a new vault",
+      "op": "createVault",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{\"vaultId\":\"vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV\"}"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    },
+    {
+      "name": "after renameVault",
+      "op": "renameVault",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{}"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    },
+    {
+      "name": "after removePerson",
+      "op": "removePerson",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{}"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    },
+    {
+      "name": "after moveItem",
+      "op": "moveItem",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{}"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    },
+    {
+      "name": "a new team",
+      "op": "createTeam",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{\"teamId\":\"grp_01ARZ3NDEKTSV4RRFFQ69G5FAV\"}"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    },
+    {
+      "name": "a person in a team",
+      "op": "addToTeam",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{}"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    }
+  ],
+  "rejectedResults": [
+    {
+      "name": "a new vault without its ID",
+      "op": "createVault",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{}"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    },
+    {
+      "name": "an ID after a move",
+      "op": "moveItem",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{\"vaultId\":\"vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV\"}"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    },
+    {
+      "name": "another value",
+      "op": "createVault",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{\"vaultId\":\"vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV\"}",
+          "other": "x"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    },
+    {
+      "name": "an attachment",
+      "op": "moveItem",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{}"
+        },
+        "attachments": {
+          "x": {}
+        },
+        "otp": {}
+      }
+    },
+    {
+      "name": "a result that is not JSON",
+      "op": "createVault",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    },
+    {
+      "name": "a team without its id",
+      "op": "createTeam",
+      "document": {
+        "schemaVersion": 1,
+        "values": {
+          "result": "{}"
+        },
+        "attachments": {},
+        "otp": {}
+      }
+    }
+  ]
+}

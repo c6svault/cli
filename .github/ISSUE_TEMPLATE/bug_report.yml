@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible non-sensitive defect
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not submit secrets or vulnerabilities here. Use the private Security advisory form for security reports.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: e.g. 0.9.8
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Use synthetic, redacted data only.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Include the platform and minimal safe steps.
+    validations:
+      required: true
+

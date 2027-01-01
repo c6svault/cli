@@ -1,0 +1,6 @@
+/dist/
+/coverage.out
+*.test
+.DS_Store
+/bin/
+/release*/

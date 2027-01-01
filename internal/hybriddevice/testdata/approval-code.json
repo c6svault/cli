@@ -1,0 +1,14 @@
+{
+  "comment": "Synthetic public values. Uses the ids and keys of vector.json and enrolment.json.",
+  "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "deviceId": "dev_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "encryptionPublicKeyHex": "04261efbd3550cf068ef013ed7366ba32f5d6fe557b4b2abce8ade58cba168a55e1788a0b29a56a6abec4084c0c96bd3dcbca6b507f35dbea9e985708479d8bdc9",
+  "signingPublicKeyHex": "04bd5714b9c20400411f1e51dbff63647f05d1d70b55fc200c6cad10c2f4614dc1e5048562f731f54573c04224d973a916a59f526a8268076fc1cfa92a5f143f19",
+  "statementSHA256": "705034cf1be90a6067450dd3f6c446e813908701eebbd6b8ef07e8c21d10246c",
+  "standardDigest": "9c6147a169143583d61d7359c3b7dc331456cc0dd9dda0f7e3a9e8fa357a69c1",
+  "standardText": "c6s-device-approval-v1:nGFHoWkUNYPWHXNZw7fcMxRWzA3Z3aD346no-jV6acE",
+  "hybridDigest": "6d9e1802f131bb0b5f7a5b3c621da779a7cb614c8824f8d368f0034a437c1a2a",
+  "screenValueHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "hybridText": "c6s-device-approval-v1:bZ4YAvExuwtfels8Yh2neafLYUyIJPjTaPADSkN8GioAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHw",
+  "confirmation": "bcd0ff79730219778cf93acc6f269d68c9ea145011bcd6dd1af48338844073aa"
+}

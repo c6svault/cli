@@ -1,0 +1,22 @@
+# Public deterministic interoperability vectors, not production credentials.
+internal/teamcrypto/testdata/team-vault-crypto-v1.json:generic-api-key:11
+internal/teamcrypto/testdata/team-vault-crypto-v1.json:generic-api-key:12
+internal/teamcrypto/testdata/team-vault-crypto-v1.json:generic-api-key:13
+# RFC 0007 public fixture: fixed scalars 1/2/3 and a synthetic root. Exact derived values only.
+internal/remote/testdata/device-key-wrap-v1.json:generic-api-key:19
+internal/remote/testdata/device-key-wrap-v1.json:generic-api-key:20
+internal/remote/testdata/device-key-wrap-v1.json:generic-api-key:21
+
+# RFC 0016 public synthetic fixtures: eight item-ciphertext fields and fixed-token commitment.
+internal/teamrequest/testdata/team-request-item-ciphertext-v1-candidate.json:generic-api-key:18
+internal/teamrequest/testdata/team-request-item-ciphertext-v1-candidate.json:generic-api-key:64
+internal/teamrequest/testdata/team-request-item-ciphertext-v1-candidate.json:generic-api-key:78
+internal/teamrequest/testdata/team-request-item-ciphertext-v1-candidate.json:generic-api-key:92
+internal/teamrequest/testdata/team-request-item-ciphertext-v1-candidate.json:generic-api-key:106
+internal/teamrequest/testdata/team-request-item-ciphertext-v1-candidate.json:generic-api-key:113
+internal/teamrequest/testdata/team-request-item-ciphertext-v1-candidate.json:generic-api-key:120
+internal/teamrequest/testdata/team-request-item-ciphertext-v1-candidate.json:generic-api-key:127
+internal/teamrequest/testdata/team-request-v1-candidate.json:generic-api-key:307
+# Public synthetic device session binding vector.
+internal/remote/testdata/device-session-binding-v1.json:generic-api-key:5
+

@@ -1,0 +1,435 @@
+{
+  "profile": "rfc0016-ascii-origin-v1-candidate",
+  "status": "unreleased-source-candidate-revision-2",
+  "scope": "RFC0016 only; all earlier Personal/RFC0013/U/R validators unchanged; no WHATWG or IDNA equivalence claim.",
+  "encoding": "U16 big-endian byte length followed by exact ASCII bytes, no normalization.",
+  "cases": [
+    {
+      "name": "deployment-stable",
+      "origin": "https://c6s.whitekiwi.link",
+      "accept": true,
+      "encodedHex": "001a68747470733a2f2f6336732e77686974656b6977692e6c696e6b"
+    },
+    {
+      "name": "deployment-beta",
+      "origin": "https://c6s.alpha.whitekiwi.link",
+      "accept": true,
+      "encodedHex": "002068747470733a2f2f6336732e616c7068612e77686974656b6977692e6c696e6b"
+    },
+    {
+      "name": "documented-console",
+      "origin": "https://console.c6s.whitekiwi.link",
+      "accept": true,
+      "encodedHex": "002268747470733a2f2f636f6e736f6c652e6336732e77686974656b6977692e6c696e6b"
+    },
+    {
+      "name": "documented-ops",
+      "origin": "https://ops.c6s.whitekiwi.link",
+      "accept": true,
+      "encodedHex": "001e68747470733a2f2f6f70732e6336732e77686974656b6977692e6c696e6b"
+    },
+    {
+      "name": "existing-golden",
+      "origin": "https://example.invalid",
+      "accept": true,
+      "encodedHex": "001768747470733a2f2f6578616d706c652e696e76616c6964"
+    },
+    {
+      "name": "terminal-slash",
+      "origin": "https://example.invalid/",
+      "accept": true,
+      "encodedHex": "001868747470733a2f2f6578616d706c652e696e76616c69642f"
+    },
+    {
+      "name": "explicit-default-port",
+      "origin": "https://example.invalid:443",
+      "accept": true,
+      "encodedHex": "001b68747470733a2f2f6578616d706c652e696e76616c69643a343433"
+    },
+    {
+      "name": "explicit-port-and-slash",
+      "origin": "https://example.invalid:443/",
+      "accept": true,
+      "encodedHex": "001c68747470733a2f2f6578616d706c652e696e76616c69643a3434332f"
+    },
+    {
+      "name": "min-port",
+      "origin": "https://example.invalid:1",
+      "accept": true,
+      "encodedHex": "001968747470733a2f2f6578616d706c652e696e76616c69643a31"
+    },
+    {
+      "name": "max-port",
+      "origin": "https://example.invalid:65535",
+      "accept": true,
+      "encodedHex": "001d68747470733a2f2f6578616d706c652e696e76616c69643a3635353335"
+    },
+    {
+      "name": "single-dns-label",
+      "origin": "https://localhost",
+      "accept": true,
+      "encodedHex": "001168747470733a2f2f6c6f63616c686f7374"
+    },
+    {
+      "name": "single-letter",
+      "origin": "https://a",
+      "accept": true,
+      "encodedHex": "000968747470733a2f2f61"
+    },
+    {
+      "name": "interior-double-hyphen",
+      "origin": "https://a--b.invalid",
+      "accept": true,
+      "encodedHex": "001468747470733a2f2f612d2d622e696e76616c6964"
+    },
+    {
+      "name": "ace-substring-not-prefix",
+      "origin": "https://axn--b.invalid",
+      "accept": true,
+      "encodedHex": "001668747470733a2f2f61786e2d2d622e696e76616c6964"
+    },
+    {
+      "name": "numeric-nonfinal-label",
+      "origin": "https://123.invalid",
+      "accept": true,
+      "encodedHex": "001368747470733a2f2f3132332e696e76616c6964"
+    },
+    {
+      "name": "mixed-numeric-label",
+      "origin": "https://1a.invalid",
+      "accept": true,
+      "encodedHex": "001268747470733a2f2f31612e696e76616c6964"
+    },
+    {
+      "name": "not-hex-final",
+      "origin": "https://host.0xyz",
+      "accept": true,
+      "encodedHex": "001168747470733a2f2f686f73742e3078797a"
+    },
+    {
+      "name": "ipv4-zero",
+      "origin": "https://0.0.0.0",
+      "accept": true,
+      "encodedHex": "000f68747470733a2f2f302e302e302e30"
+    },
+    {
+      "name": "ipv4-maximum",
+      "origin": "https://255.255.255.255",
+      "accept": true,
+      "encodedHex": "001768747470733a2f2f3235352e3235352e3235352e323535"
+    },
+    {
+      "name": "ipv4-port",
+      "origin": "https://127.0.0.1:8443/",
+      "accept": true,
+      "encodedHex": "001768747470733a2f2f3132372e302e302e313a383434332f"
+    },
+    {
+      "name": "label63",
+      "origin": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.invalid",
+      "accept": true,
+      "encodedHex": "004f68747470733a2f2f6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e696e76616c6964"
+    },
+    {
+      "name": "total256",
+      "origin": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "accept": true,
+      "encodedHex": "010068747470733a2f2f6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161612e6262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262622e6363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363632e6464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464"
+    },
+    {
+      "name": "uppercase-scheme",
+      "origin": "HTTPS://example.invalid",
+      "accept": false
+    },
+    {
+      "name": "http",
+      "origin": "http://example.invalid",
+      "accept": false
+    },
+    {
+      "name": "uppercase-host",
+      "origin": "https://Example.invalid",
+      "accept": false
+    },
+    {
+      "name": "userinfo",
+      "origin": "https://user@example.invalid",
+      "accept": false
+    },
+    {
+      "name": "password-userinfo",
+      "origin": "https://user:pass@example.invalid",
+      "accept": false
+    },
+    {
+      "name": "query",
+      "origin": "https://example.invalid?x",
+      "accept": false
+    },
+    {
+      "name": "fragment",
+      "origin": "https://example.invalid#x",
+      "accept": false
+    },
+    {
+      "name": "nonroot-path",
+      "origin": "https://example.invalid/path",
+      "accept": false
+    },
+    {
+      "name": "double-slash",
+      "origin": "https://example.invalid//",
+      "accept": false
+    },
+    {
+      "name": "percent-host",
+      "origin": "https://%65xample.invalid",
+      "accept": false
+    },
+    {
+      "name": "backslash",
+      "origin": "https://example.invalid\\",
+      "accept": false
+    },
+    {
+      "name": "space",
+      "origin": "https://example.invalid ",
+      "accept": false
+    },
+    {
+      "name": "tab",
+      "origin": "https://example.invalid\t",
+      "accept": false
+    },
+    {
+      "name": "newline",
+      "origin": "https://example.invalid\n",
+      "accept": false
+    },
+    {
+      "name": "nul",
+      "origin": "https://example.invalid\u0000",
+      "accept": false
+    },
+    {
+      "name": "empty-host",
+      "origin": "https://",
+      "accept": false
+    },
+    {
+      "name": "empty-label",
+      "origin": "https://a..invalid",
+      "accept": false
+    },
+    {
+      "name": "trailing-dot",
+      "origin": "https://example.invalid.",
+      "accept": false
+    },
+    {
+      "name": "leading-dot",
+      "origin": "https://.example.invalid",
+      "accept": false
+    },
+    {
+      "name": "underscore",
+      "origin": "https://a_b.invalid",
+      "accept": false
+    },
+    {
+      "name": "leading-hyphen",
+      "origin": "https://-a.invalid",
+      "accept": false
+    },
+    {
+      "name": "trailing-hyphen",
+      "origin": "https://a-.invalid",
+      "accept": false
+    },
+    {
+      "name": "ipv6",
+      "origin": "https://[::1]",
+      "accept": false
+    },
+    {
+      "name": "zero-port",
+      "origin": "https://example.invalid:0",
+      "accept": false
+    },
+    {
+      "name": "leading-zero-port",
+      "origin": "https://example.invalid:0443",
+      "accept": false
+    },
+    {
+      "name": "large-port",
+      "origin": "https://example.invalid:65536",
+      "accept": false
+    },
+    {
+      "name": "six-digit-port",
+      "origin": "https://example.invalid:100000",
+      "accept": false
+    },
+    {
+      "name": "empty-port",
+      "origin": "https://example.invalid:",
+      "accept": false
+    },
+    {
+      "name": "plus-port",
+      "origin": "https://example.invalid:+443",
+      "accept": false
+    },
+    {
+      "name": "trailing-port-slash-query",
+      "origin": "https://example.invalid:443/?x",
+      "accept": false
+    },
+    {
+      "name": "ipv4-leadingzero",
+      "origin": "https://127.00.0.1",
+      "accept": false
+    },
+    {
+      "name": "ipv4-large-octet",
+      "origin": "https://256.0.0.1",
+      "accept": false
+    },
+    {
+      "name": "ipv4-short",
+      "origin": "https://127.1",
+      "accept": false
+    },
+    {
+      "name": "ipv4-integer",
+      "origin": "https://2130706433",
+      "accept": false
+    },
+    {
+      "name": "ipv4-hex",
+      "origin": "https://0x7f.0.0.1",
+      "accept": false
+    },
+    {
+      "name": "ipv4-five-octets",
+      "origin": "https://1.2.3.4.5",
+      "accept": false
+    },
+    {
+      "name": "numeric-final-dns",
+      "origin": "https://example.123",
+      "accept": false
+    },
+    {
+      "name": "hex-final-dns",
+      "origin": "https://example.0xdead",
+      "accept": false
+    },
+    {
+      "name": "bare-hex-final",
+      "origin": "https://0x",
+      "accept": false
+    },
+    {
+      "name": "label64",
+      "origin": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.invalid",
+      "accept": false
+    },
+    {
+      "name": "total257",
+      "origin": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "accept": false
+    },
+    {
+      "name": "raw-unicode",
+      "origin": "https://b\u00fccher.invalid",
+      "accept": false
+    },
+    {
+      "name": "raw-bidi-latin-first",
+      "origin": "https://a\u05d0.invalid",
+      "accept": false
+    },
+    {
+      "name": "raw-bidi-rtl-first",
+      "origin": "https://\u05d0a.invalid",
+      "accept": false
+    },
+    {
+      "name": "raw-joiner",
+      "origin": "https://a\u200db.invalid",
+      "accept": false
+    },
+    {
+      "name": "raw-zwnj",
+      "origin": "https://a\u200cb.invalid",
+      "accept": false
+    },
+    {
+      "name": "raw-direction-control",
+      "origin": "https://a\u202eb.invalid",
+      "accept": false
+    },
+    {
+      "name": "raw-fullwidth",
+      "origin": "https://\uff45xample.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-valid-idna",
+      "origin": "https://xn--bcher-kva.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-bare",
+      "origin": "https://xn--.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-malformed-a",
+      "origin": "https://xn--a.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-malformed-abc",
+      "origin": "https://xn--abc.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-bidi-go-only-1",
+      "origin": "https://xn--uqbdyets19n0dkke.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-bidi-go-only-2",
+      "origin": "https://xn--3xb3h.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-bidi-node-only",
+      "origin": "https://xn--a-0hc.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-node-only-hyphen",
+      "origin": "https://xn---uej.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-nonfirst-label",
+      "origin": "https://sub.xn--bcher-kva.invalid",
+      "accept": false
+    },
+    {
+      "name": "ace-final-label",
+      "origin": "https://example.xn--p1ai",
+      "accept": false
+    },
+    {
+      "name": "ace-uppercase",
+      "origin": "https://XN--BCHER-KVA.invalid",
+      "accept": false
+    }
+  ]
+}

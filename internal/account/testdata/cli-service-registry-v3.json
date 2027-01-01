@@ -1,0 +1,270 @@
+{
+  "contract": "c6s.cli-service-registry.v3",
+  "cases": [
+    {
+      "name": "production-v1",
+      "input": {
+        "version": 1,
+        "currentId": "acc_DEMO_PREVIEW",
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://c6s.whitekiwi.link",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z"
+          }
+        ]
+      },
+      "output": {
+        "version": 3,
+        "defaultProfileId": "acc_DEMO_PREVIEW",
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://api.c6s.app",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z",
+            "serviceId": "urn:c6s:service:production"
+          }
+        ]
+      }
+    },
+    {
+      "name": "production-v2",
+      "input": {
+        "version": 2,
+        "defaultProfileId": "acc_DEMO_PREVIEW",
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://c6s.whitekiwi.link",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z"
+          }
+        ]
+      },
+      "output": {
+        "version": 3,
+        "defaultProfileId": "acc_DEMO_PREVIEW",
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://api.c6s.app",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z",
+            "serviceId": "urn:c6s:service:production"
+          }
+        ]
+      }
+    },
+    {
+      "name": "current-v3",
+      "input": {
+        "version": 3,
+        "defaultProfileId": "acc_DEMO_PREVIEW",
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://api.c6s.app",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z",
+            "serviceId": "urn:c6s:service:production"
+          }
+        ]
+      },
+      "output": {
+        "version": 3,
+        "defaultProfileId": "acc_DEMO_PREVIEW",
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://api.c6s.app",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z",
+            "serviceId": "urn:c6s:service:production"
+          }
+        ]
+      }
+    },
+    {
+      "name": "custom-v2",
+      "input": {
+        "version": 2,
+        "defaultProfileId": "acc_DEMO_PREVIEW",
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://custom.example.invalid",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z"
+          }
+        ]
+      },
+      "output": {
+        "version": 3,
+        "defaultProfileId": "acc_DEMO_PREVIEW",
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://custom.example.invalid",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "near-alias",
+      "input": {
+        "version": 2,
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://api.c6s.app:443",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z"
+          }
+        ]
+      },
+      "reject": true
+    },
+    {
+      "name": "missing-service-id",
+      "input": {
+        "version": 3,
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://api.c6s.app",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z"
+          }
+        ]
+      },
+      "reject": true
+    },
+    {
+      "name": "wrong-service-id",
+      "input": {
+        "version": 3,
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://api.c6s.app",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z",
+            "serviceId": "urn:c6s:service:other"
+          }
+        ]
+      },
+      "reject": true
+    },
+    {
+      "name": "legacy-current-server",
+      "input": {
+        "version": 3,
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://c6s.whitekiwi.link",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z",
+            "serviceId": "urn:c6s:service:production"
+          }
+        ]
+      },
+      "reject": true
+    },
+    {
+      "name": "canonical-collision",
+      "input": {
+        "version": 2,
+        "profiles": [
+          {
+            "id": "acc_DEMO_PREVIEW",
+            "alias": "demo-preview",
+            "server": "https://c6s.whitekiwi.link",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z"
+          },
+          {
+            "id": "acc_SECOND_DEMO_PREVIEW",
+            "alias": "second-demo",
+            "server": "https://api.c6s.app",
+            "provider": "google",
+            "userId": "usr_demo_preview",
+            "organizationId": "org_demo_preview",
+            "expiresAt": "2026-11-01T01:00:00Z",
+            "createdAt": "2026-10-01T00:00:00Z",
+            "updatedAt": "2026-10-01T00:00:00Z"
+          }
+        ]
+      },
+      "reject": true
+    }
+  ]
+}

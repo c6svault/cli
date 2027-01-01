@@ -1,0 +1,2560 @@
+{
+  "comment": "Public synthetic interoperability data. Never use these keys, nonces or values in an account.",
+  "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "requestId": "req_01ARZ3NDEKTSV4RRFFQ69G5FAX",
+  "sourceDeviceId": "dev_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "approverDeviceId": "dev_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "rootKeyHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+  "intentNonceHex": "000102030405060708090a0b",
+  "signerPrivateKeyHex": "0000000000000000000000000000000000000000000000000000000000000003",
+  "approvalNonceHex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+  "requestIssuedAt": 1790380800,
+  "requestExpiresAt": 1790381700,
+  "executionTTLSeconds": 60,
+  "decisionIssuedAt": 1790380815,
+  "decisionExpiresAt": 1790380875,
+  "changes": [
+    {
+      "op": "create",
+      "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "title": "Synthetic login",
+      "kind": "login",
+      "group": {
+        "fieldId": "fld_222222222222222222222222",
+        "name": "Synthetic group"
+      },
+      "fields": [
+        {
+          "id": "fld_111111111111111111111111",
+          "label": "Password",
+          "kind": "concealed",
+          "value": "synthetic new value"
+        }
+      ]
+    },
+    {
+      "op": "edit",
+      "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+      "revision": 4,
+      "fields": [
+        {
+          "id": "password",
+          "value": "synthetic replacement"
+        }
+      ]
+    }
+  ],
+  "currentItem": {
+    "title": "Synthetic item",
+    "kind": "custom",
+    "favorite": true,
+    "sections": [
+      {
+        "id": "first",
+        "title": "First",
+        "fields": [
+          {
+            "id": "password",
+            "label": "Field",
+            "kind": "concealed",
+            "sensitivity": "secret",
+            "agentPolicy": "reference_only",
+            "value": "old"
+          }
+        ]
+      },
+      {
+        "id": "second",
+        "title": "Second",
+        "fields": []
+      }
+    ]
+  },
+  "applyCases": [
+    {
+      "name": "add a field and a title",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "title": "Renamed",
+        "kind": "database",
+        "fields": [
+          {
+            "id": "fld_111111111111111111111111",
+            "label": "Password",
+            "kind": "concealed",
+            "value": "synthetic new value"
+          }
+        ]
+      },
+      "result": {
+        "title": "Renamed",
+        "kind": "database",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "fld_111111111111111111111111",
+                "sensitivity": "secret",
+                "agentPolicy": "reference_only",
+                "label": "Password",
+                "kind": "concealed",
+                "value": "synthetic new value"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "add a field to an item without sections",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": []
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "fld_111111111111111111111111",
+            "label": "Password",
+            "kind": "concealed",
+            "value": "synthetic new value"
+          }
+        ]
+      },
+      "result": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "sec_main",
+            "title": "",
+            "fields": [
+              {
+                "id": "fld_111111111111111111111111",
+                "sensitivity": "secret",
+                "agentPolicy": "reference_only",
+                "label": "Password",
+                "kind": "concealed",
+                "value": "synthetic new value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a written change applies again without effect",
+      "current": {
+        "title": "Renamed",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "title": "Renamed"
+      },
+      "result": {
+        "title": "Renamed",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a secret field stays secret",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "concealed",
+                "sensitivity": "secret",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "a",
+            "kind": "text"
+          }
+        ]
+      },
+      "result": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "secret",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a role and an unknown OTP policy stay",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Code",
+                "kind": "totp_seed",
+                "sensitivity": "secret",
+                "agentPolicy": "never_agent",
+                "value": "JBSWY3DPEHPK3PXP",
+                "role": "totp_seed",
+                "otpCodePolicy": "future_policy"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "a",
+            "label": "Renamed"
+          }
+        ]
+      },
+      "result": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Renamed",
+                "kind": "totp_seed",
+                "sensitivity": "secret",
+                "agentPolicy": "never_agent",
+                "value": "JBSWY3DPEHPK3PXP",
+                "role": "totp_seed",
+                "otpCodePolicy": "future_policy"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a seed and an explicit policy",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": []
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "fld_333333333333333333333333",
+            "label": "Code",
+            "kind": "totp_seed",
+            "value": "JBSWY3DPEHPK3PXP"
+          },
+          {
+            "id": "fld_111111111111111111111111",
+            "label": "Password",
+            "kind": "concealed",
+            "value": "synthetic new value",
+            "agentPolicy": "never_agent"
+          }
+        ]
+      },
+      "result": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "fld_333333333333333333333333",
+                "sensitivity": "secret",
+                "agentPolicy": "never_agent",
+                "label": "Code",
+                "kind": "totp_seed",
+                "value": "JBSWY3DPEHPK3PXP"
+              },
+              {
+                "id": "fld_111111111111111111111111",
+                "sensitivity": "secret",
+                "agentPolicy": "never_agent",
+                "label": "Password",
+                "kind": "concealed",
+                "value": "synthetic new value"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same group again",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "fld_222222222222222222222222",
+                "label": "Group",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "never_agent",
+                "role": "item_group",
+                "value": "Same"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "group": {
+          "fieldId": "fld_222222222222222222222222",
+          "name": "Same"
+        }
+      },
+      "result": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "fld_222222222222222222222222",
+                "label": "Group",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "never_agent",
+                "role": "item_group",
+                "value": "Same"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown field without all members",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "fld_111111111111111111111111",
+            "value": "x"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "name": "a new field without a fresh ID",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "b",
+            "label": "Password",
+            "kind": "concealed",
+            "value": "synthetic new value"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "name": "a group field through fields",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old",
+                "role": " Item_Group "
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "a",
+            "value": "x"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "name": "a second group",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old",
+                "role": "item_group"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "group": {
+          "fieldId": "fld_222222222222222222222222",
+          "name": "Other"
+        }
+      },
+      "result": null
+    },
+    {
+      "name": "a group ID that another field has",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "fld_222222222222222222222222",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "group": {
+          "fieldId": "fld_222222222222222222222222",
+          "name": "Other"
+        }
+      },
+      "result": null
+    },
+    {
+      "name": "a seed that agents may use",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": []
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "fld_333333333333333333333333",
+            "label": "Code",
+            "kind": "totp_seed",
+            "value": "JBSWY3DPEHPK3PXP",
+            "agentPolicy": "reference_only"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "name": "an existing field turned into a usable seed",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "a",
+            "kind": "totp_seed",
+            "value": "JBSWY3DPEHPK3PXP"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "name": "a seed turned into text keeps its OTP policy",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "a",
+                "label": "Code",
+                "kind": "totp_seed",
+                "sensitivity": "secret",
+                "agentPolicy": "never_agent",
+                "value": "JBSWY3DPEHPK3PXP",
+                "otpCodePolicy": "allow_read"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "a",
+            "kind": "text"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "name": "more than 128 fields",
+      "current": {
+        "title": "Synthetic item",
+        "kind": "custom",
+        "favorite": true,
+        "sections": [
+          {
+            "id": "first",
+            "title": "First",
+            "fields": [
+              {
+                "id": "f0",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f1",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f2",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f3",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f4",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f5",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f6",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f7",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f8",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f9",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f10",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f11",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f12",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f13",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f14",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f15",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f16",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f17",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f18",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f19",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f20",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f21",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f22",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f23",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f24",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f25",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f26",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f27",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f28",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f29",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f30",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f31",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f32",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f33",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f34",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f35",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f36",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f37",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f38",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f39",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f40",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f41",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f42",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f43",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f44",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f45",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f46",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f47",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f48",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f49",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f50",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f51",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f52",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f53",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f54",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f55",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f56",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f57",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f58",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f59",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f60",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f61",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f62",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f63",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f64",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f65",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f66",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f67",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f68",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f69",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f70",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f71",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f72",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f73",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f74",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f75",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f76",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f77",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f78",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f79",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f80",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f81",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f82",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f83",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f84",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f85",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f86",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f87",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f88",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f89",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f90",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f91",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f92",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f93",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f94",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f95",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f96",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f97",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f98",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f99",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f100",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f101",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f102",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f103",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f104",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f105",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f106",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f107",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f108",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f109",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f110",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f111",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f112",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f113",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f114",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f115",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f116",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f117",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f118",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f119",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f120",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f121",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f122",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f123",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f124",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f125",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f126",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              },
+              {
+                "id": "f127",
+                "label": "Field",
+                "kind": "text",
+                "sensitivity": "protected",
+                "agentPolicy": "reference_only",
+                "value": "old"
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "fields": []
+          }
+        ]
+      },
+      "change": {
+        "op": "edit",
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+        "revision": 4,
+        "fields": [
+          {
+            "id": "fld_111111111111111111111111",
+            "label": "Password",
+            "kind": "concealed",
+            "value": "synthetic new value"
+          }
+        ]
+      },
+      "result": null
+    }
+  ],
+  "rejectedChanges": [
+    {
+      "name": "no changes",
+      "changes": []
+    },
+    {
+      "name": "nine changes",
+      "changes": [
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        },
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAB",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        },
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAC",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        },
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAD",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        },
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAE",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        },
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAF",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        },
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAG",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        },
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAH",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        },
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAJ",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one item twice",
+      "changes": [
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        },
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "revision": 4,
+          "fields": [
+            {
+              "id": "password",
+              "value": "synthetic replacement"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unknown operation",
+      "changes": [
+        {
+          "op": "delete",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4
+        }
+      ]
+    },
+    {
+      "name": "unknown member",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "fields": [
+            {
+              "id": "password",
+              "value": "synthetic replacement"
+            }
+          ],
+          "favorite": true
+        }
+      ]
+    },
+    {
+      "name": "unknown field member",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "fields": [
+            {
+              "id": "a",
+              "sensitivity": "protected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "OTP code reads without approval",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "fields": [
+            {
+              "id": "fld_333333333333333333333333",
+              "label": "Code",
+              "kind": "totp_seed",
+              "value": "JBSWY3DPEHPK3PXP",
+              "otpCodePolicy": "allow_read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "create with a revision",
+      "changes": [
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ],
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "name": "create without a title",
+      "changes": [
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "kind": "login"
+        }
+      ]
+    },
+    {
+      "name": "create with an unknown kind",
+      "changes": [
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "title": "Synthetic login",
+          "kind": "passkey",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edit with an unknown kind",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "kind": "passkey"
+        }
+      ]
+    },
+    {
+      "name": "create with an incomplete field",
+      "changes": [
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "Synthetic group"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "value": "x"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edit without a revision",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "title": "x"
+        }
+      ]
+    },
+    {
+      "name": "edit at revision zero",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 0,
+          "fields": [
+            {
+              "id": "password",
+              "value": "synthetic replacement"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edit that changes nothing",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4
+        }
+      ]
+    },
+    {
+      "name": "edit with no field entries",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "fields": []
+        }
+      ]
+    },
+    {
+      "name": "field entry that changes nothing",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "fields": [
+            {
+              "id": "a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one field twice",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "fields": [
+            {
+              "id": "a",
+              "value": "x"
+            },
+            {
+              "id": "a",
+              "label": "y"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a field and the group share an ID",
+      "changes": [
+        {
+          "op": "create",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "title": "Synthetic login",
+          "kind": "login",
+          "group": {
+            "fieldId": "fld_111111111111111111111111",
+            "name": "x"
+          },
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "malformed item ID",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_short",
+          "revision": 4,
+          "fields": [
+            {
+              "id": "password",
+              "value": "synthetic replacement"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blank title",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "title": " "
+        }
+      ]
+    },
+    {
+      "name": "blank label",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "fields": [
+            {
+              "id": "a",
+              "label": " "
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unknown agent policy",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "fields": [
+            {
+              "id": "a",
+              "agentPolicy": "always"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "group name with a line break",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "group": {
+            "fieldId": "fld_222222222222222222222222",
+            "name": "a\nb"
+          }
+        }
+      ]
+    },
+    {
+      "name": "null member",
+      "changes": [
+        {
+          "op": "edit",
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+          "revision": 4,
+          "title": null
+        }
+      ]
+    }
+  ],
+  "signerPublicKeyHex": "045ecbe4d1a6330a44c8f7ef951d4bf165e6c6b721efada985fb41661bc6e7fd6c8734640c4998ff7e374b06ce1a64a2ecd82ab036384fb83d9a79b127a27d5032",
+  "intentJSON": "{\"schemaVersion\":6,\"summary\":\"Synthetic item changes\",\"approvalTTLSeconds\":900,\"executionTTLSeconds\":60,\"changes\":[{\"op\":\"create\",\"itemId\":\"itm_01ARZ3NDEKTSV4RRFFQ69G5FAV\",\"title\":\"Synthetic login\",\"kind\":\"login\",\"group\":{\"fieldId\":\"fld_222222222222222222222222\",\"name\":\"Synthetic group\"},\"fields\":[{\"id\":\"fld_111111111111111111111111\",\"label\":\"Password\",\"kind\":\"concealed\",\"value\":\"synthetic new value\"}]},{\"op\":\"edit\",\"itemId\":\"itm_01ARZ3NDEKTSV4RRFFQ69G5FAW\",\"revision\":4,\"fields\":[{\"id\":\"password\",\"value\":\"synthetic replacement\"}]}]}",
+  "intentEnvelopeHex": "6336732e726571756573742e696e74656e742e763200000102030405060708090a0b80aecfed63edbbec556c5d3076c492a06ed0f1dd4d96f797c10ea9a7484b92218e1e425bd598c76e047d274df1c901baa3918ebc61615425a5afa7f2083ca55fc950d1541ee813d2d292c564d8b2a258411b2b10ce93b4bae793dfe120a8b90d910ec7877b4ade5ab310146f087b14967009aa7a0667b5c087a39c44f565fc5a29093fe08886d7bc482f251f2590092653648377e34c925916decd97c4c747722d07e034567bcddf2f8095fe076ebad305a4cb0ad8b27e0b780851720309ca8209b961a8effea9ae6c7b0b2cd10b2978989523fb2d0650d80867433d9f7815e01e706aa47be20556e156be16825494fc0e73ade45a9ac42eb57c8a7d8d6c40ed8d9c94b0dfb96a308339591884c640d53076caa683f1b8c0f4646134509bcae306309394ebc2d8c80b4111bd61018d46a178eead5dd92aa813aa40c6fe3dac85c918c7c40fd13425d4f0ee4045848707a0676786b336a357146b221fe74fc47f0f67449d1e7c49b80a61c100f8056790ec382a7b635eb18f75a6dc4f47b1241be0fd75d951773d4353bb67310b826cc3e431ab207b5f23cbe95b9e2c8a0604aec5a48599b37a257c97a873864b3fe01b444ea02307aa96781bf8def219cb4cfa338dd40203128d08fe12c5390359e6a667fcf550d867ef1b7481979c9978624ed1eb2e984aab9a8260f139b0ea229b024f400d6bb2caba334d975013bb3d74130446a59dbdf0f7dd3046e52b1357644394b0405cb8a99a74170150a544227f4bfb319a0382684a6a7a6e",
+  "intentDigestHex": "5710060810c991a0469501f1860da9dc8d620695a7946dc0da5d72ac37c3f338",
+  "writtenItems": [
+    {
+      "title": "Synthetic login",
+      "kind": "login",
+      "favorite": false,
+      "sections": [
+        {
+          "id": "sec_main",
+          "title": "",
+          "fields": [
+            {
+              "id": "fld_111111111111111111111111",
+              "sensitivity": "secret",
+              "agentPolicy": "reference_only",
+              "label": "Password",
+              "kind": "concealed",
+              "value": "synthetic new value"
+            },
+            {
+              "id": "fld_222222222222222222222222",
+              "label": "Group",
+              "kind": "text",
+              "sensitivity": "protected",
+              "agentPolicy": "never_agent",
+              "role": "item_group",
+              "value": "Synthetic group"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Synthetic item",
+      "kind": "custom",
+      "favorite": true,
+      "sections": [
+        {
+          "id": "first",
+          "title": "First",
+          "fields": [
+            {
+              "id": "password",
+              "label": "Field",
+              "kind": "concealed",
+              "sensitivity": "secret",
+              "agentPolicy": "reference_only",
+              "value": "synthetic replacement"
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "title": "Second",
+          "fields": []
+        }
+      ]
+    }
+  ],
+  "resultSetHex": "6336732e726571756573742e726573756c742d7365742e763100030000000000020000001e69746d5f303141525a334e44454b5453563452524646513639473546415600000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546415700000000000000050000",
+  "approvedTranscriptHex": "6336732e726571756573742e6465636973696f6e2e7632000000001e6f72675f303141525a334e44454b545356345252464651363947354641560000001e7265715f303141525a334e44454b545356345252464651363947354641580000001e6465765f303141525a334e44454b545356345252464651363947354641560000001e6465765f303141525a334e44454b545356345252464651363947354641575710060810c991a0469501f1860da9dc8d620695a7946dc0da5d72ac37c3f3380100000020404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f000000006ab70b0f000000006ab70b4bd58fa271f2941596edf9c142d07d9b40e114c39326744e523d8697e05ff97b19",
+  "rejectedTranscriptHex": "6336732e726571756573742e6465636973696f6e2e7632000000001e6f72675f303141525a334e44454b545356345252464651363947354641560000001e7265715f303141525a334e44454b545356345252464651363947354641580000001e6465765f303141525a334e44454b545356345252464651363947354641560000001e6465765f303141525a334e44454b545356345252464651363947354641575710060810c991a0469501f1860da9dc8d620695a7946dc0da5d72ac37c3f3380200000020404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f000000006ab70b0f000000006ab70b4be3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rejectedResultSets": [
+    {
+      "name": "no items",
+      "resultSetHex": "6336732e726571756573742e726573756c742d7365742e763100030000000000000000"
+    },
+    {
+      "name": "nine items",
+      "resultSetHex": "6336732e726571756573742e726573756c742d7365742e763100030000000000090000001e69746d5f303141525a334e44454b5453563452524646513639473546414100000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546414200000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546414300000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546414400000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546414500000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546414600000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546414700000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546414800000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546414a00000000000000010000"
+    },
+    {
+      "name": "unsorted items",
+      "resultSetHex": "6336732e726571756573742e726573756c742d7365742e763100030000000000020000001e69746d5f303141525a334e44454b5453563452524646513639473546415700000000000000050000001e69746d5f303141525a334e44454b5453563452524646513639473546415600000000000000010000"
+    },
+    {
+      "name": "revision zero",
+      "resultSetHex": "6336732e726571756573742e726573756c742d7365742e763100030000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546415600000000000000000000"
+    },
+    {
+      "name": "sealed bytes",
+      "resultSetHex": "6336732e726571756573742e726573756c742d7365742e76310003000000010000020000001e69746d5f303141525a334e44454b5453563452524646513639473546415600000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546415700000000000000050000"
+    },
+    {
+      "name": "a stream",
+      "resultSetHex": "6336732e726571756573742e726573756c742d7365742e763100030000000000020000001e69746d5f303141525a334e44454b5453563452524646513639473546415600000000000000010000001e69746d5f303141525a334e44454b5453563452524646513639473546415700000000000000050001"
+    },
+    {
+      "name": "trailing bytes",
+      "resultSetHex": "6336732e726571756573742e726573756c742d7365742e763100030000000000020000001e69746d5f303141525a334e44454b5453563452524646513639473546415600000000000000010000001e69746d5f303141525a334e44454b545356345252464651363947354641570000000000000005000000"
+    }
+  ],
+  "approvedSignatureHex": "e722880db32a48a06fbf42f31b6705c561c56c2acf60f0c12c1348670a08133baa2b74c821b49e4498a6e1822d5ffd7cd89f24c26ce251dff841b48c2fbfd930"
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "period": 30,
+  "digits": 8,
+  "vectors": [
+    {"unixTime": 59, "algorithm": "SHA1", "secretASCII": "12345678901234567890", "code": "94287082"},
+    {"unixTime": 59, "algorithm": "SHA256", "secretASCII": "12345678901234567890123456789012", "code": "46119246"},
+    {"unixTime": 59, "algorithm": "SHA512", "secretASCII": "1234567890123456789012345678901234567890123456789012345678901234", "code": "90693936"},
+    {"unixTime": 1111111109, "algorithm": "SHA1", "secretASCII": "12345678901234567890", "code": "07081804"},
+    {"unixTime": 1111111109, "algorithm": "SHA256", "secretASCII": "12345678901234567890123456789012", "code": "68084774"},
+    {"unixTime": 1111111109, "algorithm": "SHA512", "secretASCII": "1234567890123456789012345678901234567890123456789012345678901234", "code": "25091201"},
+    {"unixTime": 1111111111, "algorithm": "SHA1", "secretASCII": "12345678901234567890", "code": "14050471"},
+    {"unixTime": 1111111111, "algorithm": "SHA256", "secretASCII": "12345678901234567890123456789012", "code": "67062674"},
+    {"unixTime": 1111111111, "algorithm": "SHA512", "secretASCII": "1234567890123456789012345678901234567890123456789012345678901234", "code": "99943326"},
+    {"unixTime": 1234567890, "algorithm": "SHA1", "secretASCII": "12345678901234567890", "code": "89005924"},
+    {"unixTime": 1234567890, "algorithm": "SHA256", "secretASCII": "12345678901234567890123456789012", "code": "91819424"},
+    {"unixTime": 1234567890, "algorithm": "SHA512", "secretASCII": "1234567890123456789012345678901234567890123456789012345678901234", "code": "93441116"},
+    {"unixTime": 2000000000, "algorithm": "SHA1", "secretASCII": "12345678901234567890", "code": "69279037"},
+    {"unixTime": 2000000000, "algorithm": "SHA256", "secretASCII": "12345678901234567890123456789012", "code": "90698825"},
+    {"unixTime": 2000000000, "algorithm": "SHA512", "secretASCII": "1234567890123456789012345678901234567890123456789012345678901234", "code": "38618901"},
+    {"unixTime": 20000000000, "algorithm": "SHA1", "secretASCII": "12345678901234567890", "code": "65353130"},
+    {"unixTime": 20000000000, "algorithm": "SHA256", "secretASCII": "12345678901234567890123456789012", "code": "77737706"},
+    {"unixTime": 20000000000, "algorithm": "SHA512", "secretASCII": "1234567890123456789012345678901234567890123456789012345678901234", "code": "47863826"}
+  ]
+}

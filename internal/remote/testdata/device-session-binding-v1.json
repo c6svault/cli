@@ -1,0 +1,11 @@
+{
+  "schema": "c6s.existing-device-session-binding.v1",
+  "purpose": "Public synthetic vector; no production key material",
+  "userID": "usr_00000000000000000000000001",
+  "registrationKey": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "registrationDigest": "3efc3c6a947961e98066df2ea3b7fc61e30e709fe1cf6b66eda4c34a725d36b1",
+  "request": {
+    "encryptionPublicKey": "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+    "signingPublicKey": "BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E"
+  }
+}

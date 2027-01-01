@@ -1,0 +1,583 @@
+{
+  "comment": "Public synthetic interoperability data.",
+  "personal": {
+    "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+    "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAP"
+  },
+  "accepted": [
+    {
+      "name": "a Personal item",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value"
+        }
+      ]
+    },
+    {
+      "name": "an organization item",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a code",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "fld_otp",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "totp",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Personal and two organizations",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "A",
+          "use": "value"
+        },
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAB",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "B",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        },
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAC",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "C",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "two fields of one item",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "A",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        },
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "username",
+          "revision": 4,
+          "environment": "B",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a Personal session",
+      "otpSession": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+        "fieldId": "fld_otp",
+        "revision": 2
+      }
+    },
+    {
+      "name": "an organization session",
+      "otpSession": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+        "fieldId": "fld_otp",
+        "revision": 2,
+        "vault": {
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      }
+    },
+    {
+      "name": "a Personal file",
+      "secrets": [],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 3,
+          "environment": "FILE"
+        }
+      ]
+    },
+    {
+      "name": "an organization file",
+      "secrets": [],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 1,
+          "environment": "FILE",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a field and a file of one item",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 1,
+          "environment": "FILE",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "name": "the Personal vault by its IDs",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAP"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the Personal organization with another vault",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the name item",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "one item in two vaults",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "A",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        },
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "B",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "one item in an organization and the Personal vault",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "A",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        },
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "B",
+          "use": "value"
+        }
+      ]
+    },
+    {
+      "name": "one item at two revisions",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "A",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        },
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 5,
+          "environment": "B",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an item ID of another form",
+      "secrets": [
+        {
+          "itemId": "item",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no vault ID",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an invalid organization ID",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_1",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an unknown member",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "name": "Dev"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a null vault",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": null
+        }
+      ]
+    },
+    {
+      "name": "a text vault",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV/vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      ]
+    },
+    {
+      "name": "a session with the Personal vault",
+      "otpSession": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+        "fieldId": "fld_otp",
+        "revision": 2,
+        "vault": {
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+          "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAP"
+        }
+      }
+    },
+    {
+      "name": "a session with the name item",
+      "otpSession": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "fieldId": "fld_otp",
+        "revision": 2,
+        "vault": {
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        }
+      }
+    },
+    {
+      "name": "a session with a null vault",
+      "otpSession": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+        "fieldId": "fld_otp",
+        "revision": 2,
+        "vault": null
+      }
+    },
+    {
+      "name": "a session with an unknown member",
+      "otpSession": {
+        "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+        "fieldId": "fld_otp",
+        "revision": 2,
+        "vault": {
+          "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "name": "Dev"
+        }
+      }
+    },
+    {
+      "name": "a file in the Personal vault by its IDs",
+      "secrets": [],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 1,
+          "environment": "FILE",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAP",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAP"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a file of the name item",
+      "secrets": [],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 1,
+          "environment": "FILE",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a file at a later revision",
+      "secrets": [],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 2,
+          "environment": "FILE",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a field and a file in two vaults",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 1,
+          "environment": "FILE",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAW",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a field in an organization and a Personal file of one item",
+      "secrets": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "fieldId": "password",
+          "revision": 4,
+          "environment": "TOKEN",
+          "use": "value",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          }
+        }
+      ],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 1,
+          "environment": "FILE"
+        }
+      ]
+    },
+    {
+      "name": "a file with a null vault",
+      "secrets": [],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 1,
+          "environment": "FILE",
+          "vault": null
+        }
+      ]
+    },
+    {
+      "name": "a file with an unknown member",
+      "secrets": [],
+      "attachments": [
+        {
+          "itemId": "itm_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "attachmentId": "att_01ARZ3NDEKTSV4RRFFQ69G5FAA",
+          "revision": 1,
+          "environment": "FILE",
+          "vault": {
+            "organizationId": "org_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "vaultId": "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+          },
+          "path": "/tmp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,507 @@
+{
+  "heads": [
+    {
+      "record": {
+        "origin": "https://roster-review.example.invalid:443/",
+        "teamOrganizationId": "team-review",
+        "teamVaultId": "vault-review",
+        "sequence": "1",
+        "predecessorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "rosterGeneration": "10",
+        "operationId": "management-1",
+        "preAuthorityDigest": "ff5da8b1f9927353e509cf59f763d23e33d17885fbeefd792fe067003598b9d5",
+        "introductionEvidenceDigest": "6f705b2dc48387acb38968dcd93911bb6eb7f40cfed9bc4068fade44ba64da56",
+        "author": {
+          "account": {
+            "identity": {
+              "userId": "A",
+              "personalOrganizationId": "personal-org-A",
+              "personalVaultId": "personal-vault-A",
+              "recipientKeyId": "recipient-A",
+              "recipientKeyGeneration": "1",
+              "recipientEncryptionPublicKey": "043ed113b7883b4c590638379db0c21cda16742ed0255048bf433391d374bc21d19099209accc4c8a224c843afa4f4c68a090d04da5e9889dae2f8eefce82a3740"
+            },
+            "securityGeneration": "1",
+            "q1Digest": "eddd5e20b11c30c23108c51ddefc2b3e57ae4b0f825d478cfd83db9459254802",
+            "bundleDigest": "2fbfb13888ea520301a48a0d5f16428127adcf564eaa660627736a1604944bbb"
+          },
+          "access": {
+            "membershipId": "member-A",
+            "membershipGeneration": "1",
+            "accessId": "access-A",
+            "accessGeneration": "1",
+            "role": 3
+          },
+          "device": {
+            "deviceId": "device-A",
+            "admissionId": "admission-A",
+            "admissionGeneration": "1",
+            "signingPublicKey": "043250fcf686637c7b2e4ac86eb473bca53a582139f42b1523fd76364e67399e8342e7c342667d359397b3090d1d7eb88c897cd3c33b566a8215de24a071d48c09",
+            "antecedentKind": 1,
+            "antecedentDigest": "a02d36f5d8e516a0022b8d597dcfdf883b53fc9c920a64ec29a6e5855ccae658",
+            "rosterPermissionId": "permission-A",
+            "rosterPermissionGeneration": "1"
+          }
+        },
+        "managers": [
+          {
+            "account": {
+              "identity": {
+                "userId": "A",
+                "personalOrganizationId": "personal-org-A",
+                "personalVaultId": "personal-vault-A",
+                "recipientKeyId": "recipient-A",
+                "recipientKeyGeneration": "1",
+                "recipientEncryptionPublicKey": "043ed113b7883b4c590638379db0c21cda16742ed0255048bf433391d374bc21d19099209accc4c8a224c843afa4f4c68a090d04da5e9889dae2f8eefce82a3740"
+              },
+              "securityGeneration": "1",
+              "q1Digest": "eddd5e20b11c30c23108c51ddefc2b3e57ae4b0f825d478cfd83db9459254802",
+              "bundleDigest": "2fbfb13888ea520301a48a0d5f16428127adcf564eaa660627736a1604944bbb"
+            },
+            "access": {
+              "membershipId": "member-A",
+              "membershipGeneration": "1",
+              "accessId": "access-A",
+              "accessGeneration": "1",
+              "role": 3
+            },
+            "signers": [
+              {
+                "deviceId": "device-A",
+                "admissionId": "admission-A",
+                "admissionGeneration": "1",
+                "signingPublicKey": "043250fcf686637c7b2e4ac86eb473bca53a582139f42b1523fd76364e67399e8342e7c342667d359397b3090d1d7eb88c897cd3c33b566a8215de24a071d48c09",
+                "antecedentKind": 1,
+                "antecedentDigest": "a02d36f5d8e516a0022b8d597dcfdf883b53fc9c920a64ec29a6e5855ccae658",
+                "rosterPermissionId": "permission-A",
+                "rosterPermissionGeneration": "1"
+              }
+            ]
+          }
+        ]
+      },
+      "hex": "6336732e6d616e616765722d726f737465722e686561642e763100010101002a68747470733a2f2f726f737465722d7265766965772e6578616d706c652e696e76616c69643a3434332f000b7465616d2d726576696577000c7661756c742d72657669657700000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000a000c6d616e6167656d656e742d31ff5da8b1f9927353e509cf59f763d23e33d17885fbeefd792fe067003598b9d56f705b2dc48387acb38968dcd93911bb6eb7f40cfed9bc4068fade44ba64da56000141000e706572736f6e616c2d6f72672d410010706572736f6e616c2d7661756c742d41000b726563697069656e742d410000000000000001043ed113b7883b4c590638379db0c21cda16742ed0255048bf433391d374bc21d19099209accc4c8a224c843afa4f4c68a090d04da5e9889dae2f8eefce82a37400000000000000001eddd5e20b11c30c23108c51ddefc2b3e57ae4b0f825d478cfd83db94592548022fbfb13888ea520301a48a0d5f16428127adcf564eaa660627736a1604944bbb00086d656d6265722d41000000000000000100086163636573732d4100000000000000010300086465766963652d41000b61646d697373696f6e2d410000000000000001043250fcf686637c7b2e4ac86eb473bca53a582139f42b1523fd76364e67399e8342e7c342667d359397b3090d1d7eb88c897cd3c33b566a8215de24a071d48c0901a02d36f5d8e516a0022b8d597dcfdf883b53fc9c920a64ec29a6e5855ccae658000c7065726d697373696f6e2d4100000000000000010001000141000e706572736f6e616c2d6f72672d410010706572736f6e616c2d7661756c742d41000b726563697069656e742d410000000000000001043ed113b7883b4c590638379db0c21cda16742ed0255048bf433391d374bc21d19099209accc4c8a224c843afa4f4c68a090d04da5e9889dae2f8eefce82a37400000000000000001eddd5e20b11c30c23108c51ddefc2b3e57ae4b0f825d478cfd83db94592548022fbfb13888ea520301a48a0d5f16428127adcf564eaa660627736a1604944bbb00086d656d6265722d41000000000000000100086163636573732d41000000000000000103000100086465766963652d41000b61646d697373696f6e2d410000000000000001043250fcf686637c7b2e4ac86eb473bca53a582139f42b1523fd76364e67399e8342e7c342667d359397b3090d1d7eb88c897cd3c33b566a8215de24a071d48c0901a02d36f5d8e516a0022b8d597dcfdf883b53fc9c920a64ec29a6e5855ccae658000c7065726d697373696f6e2d410000000000000001",
+      "commitment": "277a372ec0bedcabec85b9fc92dfded2d7c0082eb5783d8afecfdad82db9cfdf",
+      "signature": "cfc746589e4a140785b3bf94c7269ad1b17ad259fbe717c276ae0b0e749833af32af47d3ca106779a8a39765a2e2fc630d75a2046219c5416ca71e0299a819b0"
+    },
+    {
+      "record": {
+        "origin": "https://roster-review.example.invalid:443/",
+        "teamOrganizationId": "team-review",
+        "teamVaultId": "vault-review",
+        "sequence": "2",
+        "predecessorDigest": "277a372ec0bedcabec85b9fc92dfded2d7c0082eb5783d8afecfdad82db9cfdf",
+        "rosterGeneration": "20",
+        "operationId": "management-2",
+        "preAuthorityDigest": "83dade5da764cea9250585999634465856f72968a954f368f044a4cb17e2a8bb",
+        "introductionEvidenceDigest": "203649c11dc85d13ce4c9e937f586d573d6a89a0ac3662c188fba3810e2b030f",
+        "author": {
+          "account": {
+            "identity": {
+              "userId": "A",
+              "personalOrganizationId": "personal-org-A",
+              "personalVaultId": "personal-vault-A",
+              "recipientKeyId": "recipient-A",
+              "recipientKeyGeneration": "1",
+              "recipientEncryptionPublicKey": "043ed113b7883b4c590638379db0c21cda16742ed0255048bf433391d374bc21d19099209accc4c8a224c843afa4f4c68a090d04da5e9889dae2f8eefce82a3740"
+            },
+            "securityGeneration": "1",
+            "q1Digest": "eddd5e20b11c30c23108c51ddefc2b3e57ae4b0f825d478cfd83db9459254802",
+            "bundleDigest": "2fbfb13888ea520301a48a0d5f16428127adcf564eaa660627736a1604944bbb"
+          },
+          "access": {
+            "membershipId": "member-A",
+            "membershipGeneration": "1",
+            "accessId": "access-A",
+            "accessGeneration": "1",
+            "role": 3
+          },
+          "device": {
+            "deviceId": "device-A",
+            "admissionId": "admission-A",
+            "admissionGeneration": "1",
+            "signingPublicKey": "043250fcf686637c7b2e4ac86eb473bca53a582139f42b1523fd76364e67399e8342e7c342667d359397b3090d1d7eb88c897cd3c33b566a8215de24a071d48c09",
+            "antecedentKind": 1,
+            "antecedentDigest": "a02d36f5d8e516a0022b8d597dcfdf883b53fc9c920a64ec29a6e5855ccae658",
+            "rosterPermissionId": "permission-A",
+            "rosterPermissionGeneration": "1"
+          }
+        },
+        "managers": [
+          {
+            "account": {
+              "identity": {
+                "userId": "BB",
+                "personalOrganizationId": "personal-org-BB",
+                "personalVaultId": "personal-vault-BB",
+                "recipientKeyId": "recipient-BB",
+                "recipientKeyGeneration": "1",
+                "recipientEncryptionPublicKey": "04741dd5bda817d95e4626537320e5d55179983028b2f82c99d500c5ee8624e3c40770b46a9c385fdc567383554887b1548eeb912c35ba5ca71995ff22cd4481d3"
+              },
+              "securityGeneration": "1",
+              "q1Digest": "7b9f8029ecbbde8f6f949abd6d76194bb15c91c7f1d645ea7a2f244d18e39651",
+              "bundleDigest": "2285e12a7fd13cbc987be1001c0fd68cf00e6c8768452e89ca2e452aeb622a56"
+            },
+            "access": {
+              "membershipId": "member-BB",
+              "membershipGeneration": "1",
+              "accessId": "access-BB",
+              "accessGeneration": "1",
+              "role": 3
+            },
+            "signers": [
+              {
+                "deviceId": "device-BB",
+                "admissionId": "admission-BB",
+                "admissionGeneration": "1",
+                "signingPublicKey": "04c0dd241a50d48f99fcc7a186a6d44e0763ec90478e1def8e36f5c4e950d67afb8286732ea96548b841a7cdc6eac062d8da78e57ce03ea2d60cbcd16bd8caec6c",
+                "antecedentKind": 1,
+                "antecedentDigest": "96fa61a607af5e44bfb2564fc1e2b26df86fb1ecb31095014a085c08469cce20",
+                "rosterPermissionId": "permission-BB",
+                "rosterPermissionGeneration": "1"
+              }
+            ]
+          }
+        ]
+      },
+      "hex": "6336732e6d616e616765722d726f737465722e686561642e763100010101002a68747470733a2f2f726f737465722d7265766965772e6578616d706c652e696e76616c69643a3434332f000b7465616d2d726576696577000c7661756c742d7265766965770000000000000002277a372ec0bedcabec85b9fc92dfded2d7c0082eb5783d8afecfdad82db9cfdf0000000000000014000c6d616e6167656d656e742d3283dade5da764cea9250585999634465856f72968a954f368f044a4cb17e2a8bb203649c11dc85d13ce4c9e937f586d573d6a89a0ac3662c188fba3810e2b030f000141000e706572736f6e616c2d6f72672d410010706572736f6e616c2d7661756c742d41000b726563697069656e742d410000000000000001043ed113b7883b4c590638379db0c21cda16742ed0255048bf433391d374bc21d19099209accc4c8a224c843afa4f4c68a090d04da5e9889dae2f8eefce82a37400000000000000001eddd5e20b11c30c23108c51ddefc2b3e57ae4b0f825d478cfd83db94592548022fbfb13888ea520301a48a0d5f16428127adcf564eaa660627736a1604944bbb00086d656d6265722d41000000000000000100086163636573732d4100000000000000010300086465766963652d41000b61646d697373696f6e2d410000000000000001043250fcf686637c7b2e4ac86eb473bca53a582139f42b1523fd76364e67399e8342e7c342667d359397b3090d1d7eb88c897cd3c33b566a8215de24a071d48c0901a02d36f5d8e516a0022b8d597dcfdf883b53fc9c920a64ec29a6e5855ccae658000c7065726d697373696f6e2d410000000000000001000100024242000f706572736f6e616c2d6f72672d42420011706572736f6e616c2d7661756c742d4242000c726563697069656e742d4242000000000000000104741dd5bda817d95e4626537320e5d55179983028b2f82c99d500c5ee8624e3c40770b46a9c385fdc567383554887b1548eeb912c35ba5ca71995ff22cd4481d300000000000000017b9f8029ecbbde8f6f949abd6d76194bb15c91c7f1d645ea7a2f244d18e396512285e12a7fd13cbc987be1001c0fd68cf00e6c8768452e89ca2e452aeb622a5600096d656d6265722d4242000000000000000100096163636573732d4242000000000000000103000100096465766963652d4242000c61646d697373696f6e2d4242000000000000000104c0dd241a50d48f99fcc7a186a6d44e0763ec90478e1def8e36f5c4e950d67afb8286732ea96548b841a7cdc6eac062d8da78e57ce03ea2d60cbcd16bd8caec6c0196fa61a607af5e44bfb2564fc1e2b26df86fb1ecb31095014a085c08469cce20000d7065726d697373696f6e2d42420000000000000001",
+      "commitment": "e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead9",
+      "signature": "e0bb4e113272f7ef85b6fbc679e8fd1f1e08d7ad64d27932efa2c429f0144b9e1b70308a6788f16a8587b07174c53518d86541e2cf512d4b461439ddb07a6476"
+    },
+    {
+      "record": {
+        "origin": "https://roster-review.example.invalid:443/",
+        "teamOrganizationId": "team-review",
+        "teamVaultId": "vault-review",
+        "sequence": "3",
+        "predecessorDigest": "e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead9",
+        "rosterGeneration": "30",
+        "operationId": "management-3",
+        "preAuthorityDigest": "195a6dc1e0f3169a212360b6574aa8783819fe523e6a6278e6398e1d813a671a",
+        "introductionEvidenceDigest": "dc12a3cdcc9a4f3dbf79ccd2f452e734b069ee5991f0352c98e89e1aa241b1ad",
+        "author": {
+          "account": {
+            "identity": {
+              "userId": "BB",
+              "personalOrganizationId": "personal-org-BB",
+              "personalVaultId": "personal-vault-BB",
+              "recipientKeyId": "recipient-BB",
+              "recipientKeyGeneration": "1",
+              "recipientEncryptionPublicKey": "04741dd5bda817d95e4626537320e5d55179983028b2f82c99d500c5ee8624e3c40770b46a9c385fdc567383554887b1548eeb912c35ba5ca71995ff22cd4481d3"
+            },
+            "securityGeneration": "1",
+            "q1Digest": "7b9f8029ecbbde8f6f949abd6d76194bb15c91c7f1d645ea7a2f244d18e39651",
+            "bundleDigest": "2285e12a7fd13cbc987be1001c0fd68cf00e6c8768452e89ca2e452aeb622a56"
+          },
+          "access": {
+            "membershipId": "member-BB",
+            "membershipGeneration": "1",
+            "accessId": "access-BB",
+            "accessGeneration": "1",
+            "role": 3
+          },
+          "device": {
+            "deviceId": "device-BB",
+            "admissionId": "admission-BB",
+            "admissionGeneration": "1",
+            "signingPublicKey": "04c0dd241a50d48f99fcc7a186a6d44e0763ec90478e1def8e36f5c4e950d67afb8286732ea96548b841a7cdc6eac062d8da78e57ce03ea2d60cbcd16bd8caec6c",
+            "antecedentKind": 1,
+            "antecedentDigest": "96fa61a607af5e44bfb2564fc1e2b26df86fb1ecb31095014a085c08469cce20",
+            "rosterPermissionId": "permission-BB",
+            "rosterPermissionGeneration": "1"
+          }
+        },
+        "managers": [
+          {
+            "account": {
+              "identity": {
+                "userId": "CCC",
+                "personalOrganizationId": "personal-org-CCC",
+                "personalVaultId": "personal-vault-CCC",
+                "recipientKeyId": "recipient-CCC",
+                "recipientKeyGeneration": "1",
+                "recipientEncryptionPublicKey": "04177c837ae0ac495a61805df2d85ee2fc792e284b65ead58a98e15d9d46072c0163bb58cd4ebea558a24091adb40f4e7226ee14c3a1fb4df39c43bbe2efc7bfd8"
+              },
+              "securityGeneration": "1",
+              "q1Digest": "38bb670bc2105e891725997e341e5735e892c50b76fadaf91896a13962e36809",
+              "bundleDigest": "46a5e81c0596db20557fd409d0c69edd7374530bdc2bfb783318b22b8e8c2183"
+            },
+            "access": {
+              "membershipId": "member-CCC",
+              "membershipGeneration": "1",
+              "accessId": "access-CCC",
+              "accessGeneration": "1",
+              "role": 3
+            },
+            "signers": [
+              {
+                "deviceId": "device-CCC",
+                "admissionId": "admission-CCC",
+                "admissionGeneration": "1",
+                "signingPublicKey": "040e91c7239c2640d7d28a3e39d4583fa63c0bc0a5df64a4fe672e573045ca78965df65c3b550dba221a22733bb8e0bd6d7e68833575e7a5ae138046543140ad55",
+                "antecedentKind": 1,
+                "antecedentDigest": "cc0ec4bb82321a064cf063777d4cfdfce79bae21430a7a86a5b15b677b96c6d1",
+                "rosterPermissionId": "permission-CCC",
+                "rosterPermissionGeneration": "1"
+              }
+            ]
+          }
+        ]
+      },
+      "hex": "6336732e6d616e616765722d726f737465722e686561642e763100010101002a68747470733a2f2f726f737465722d7265766965772e6578616d706c652e696e76616c69643a3434332f000b7465616d2d726576696577000c7661756c742d7265766965770000000000000003e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead9000000000000001e000c6d616e6167656d656e742d33195a6dc1e0f3169a212360b6574aa8783819fe523e6a6278e6398e1d813a671adc12a3cdcc9a4f3dbf79ccd2f452e734b069ee5991f0352c98e89e1aa241b1ad00024242000f706572736f6e616c2d6f72672d42420011706572736f6e616c2d7661756c742d4242000c726563697069656e742d4242000000000000000104741dd5bda817d95e4626537320e5d55179983028b2f82c99d500c5ee8624e3c40770b46a9c385fdc567383554887b1548eeb912c35ba5ca71995ff22cd4481d300000000000000017b9f8029ecbbde8f6f949abd6d76194bb15c91c7f1d645ea7a2f244d18e396512285e12a7fd13cbc987be1001c0fd68cf00e6c8768452e89ca2e452aeb622a5600096d656d6265722d4242000000000000000100096163636573732d424200000000000000010300096465766963652d4242000c61646d697373696f6e2d4242000000000000000104c0dd241a50d48f99fcc7a186a6d44e0763ec90478e1def8e36f5c4e950d67afb8286732ea96548b841a7cdc6eac062d8da78e57ce03ea2d60cbcd16bd8caec6c0196fa61a607af5e44bfb2564fc1e2b26df86fb1ecb31095014a085c08469cce20000d7065726d697373696f6e2d42420000000000000001000100034343430010706572736f6e616c2d6f72672d4343430012706572736f6e616c2d7661756c742d434343000d726563697069656e742d434343000000000000000104177c837ae0ac495a61805df2d85ee2fc792e284b65ead58a98e15d9d46072c0163bb58cd4ebea558a24091adb40f4e7226ee14c3a1fb4df39c43bbe2efc7bfd8000000000000000138bb670bc2105e891725997e341e5735e892c50b76fadaf91896a13962e3680946a5e81c0596db20557fd409d0c69edd7374530bdc2bfb783318b22b8e8c2183000a6d656d6265722d4343430000000000000001000a6163636573732d4343430000000000000001030001000a6465766963652d434343000d61646d697373696f6e2d4343430000000000000001040e91c7239c2640d7d28a3e39d4583fa63c0bc0a5df64a4fe672e573045ca78965df65c3b550dba221a22733bb8e0bd6d7e68833575e7a5ae138046543140ad5501cc0ec4bb82321a064cf063777d4cfdfce79bae21430a7a86a5b15b677b96c6d1000e7065726d697373696f6e2d4343430000000000000001",
+      "commitment": "9d980f34b97ea4a95a4a51c56d5d26c44c1c2c96e401f541f3d29c27ce59b5b3",
+      "signature": "99f888ff112b3f5d6033c6114f7232d6f379987131d5ed297f3fb1c1fc2aabf6a954e7a46d496e9e0cdc4f05a6c0ddc442a1bea14606f81a1da09585fb35c6cd"
+    },
+    {
+      "record": {
+        "origin": "https://roster-review.example.invalid:443/",
+        "teamOrganizationId": "team-review",
+        "teamVaultId": "vault-review",
+        "sequence": "4",
+        "predecessorDigest": "9d980f34b97ea4a95a4a51c56d5d26c44c1c2c96e401f541f3d29c27ce59b5b3",
+        "rosterGeneration": "40",
+        "operationId": "management-4",
+        "preAuthorityDigest": "ef4526a8a5c3d1e8ebb93903f4f2f51674283812c757d5812af36f66dbd0b382",
+        "introductionEvidenceDigest": "55f28baadf57bd8bf8ccd4aeeb4bf27eccdf13ee5d77bb287a2708f76d2a1962",
+        "author": {
+          "account": {
+            "identity": {
+              "userId": "CCC",
+              "personalOrganizationId": "personal-org-CCC",
+              "personalVaultId": "personal-vault-CCC",
+              "recipientKeyId": "recipient-CCC",
+              "recipientKeyGeneration": "1",
+              "recipientEncryptionPublicKey": "04177c837ae0ac495a61805df2d85ee2fc792e284b65ead58a98e15d9d46072c0163bb58cd4ebea558a24091adb40f4e7226ee14c3a1fb4df39c43bbe2efc7bfd8"
+            },
+            "securityGeneration": "1",
+            "q1Digest": "38bb670bc2105e891725997e341e5735e892c50b76fadaf91896a13962e36809",
+            "bundleDigest": "46a5e81c0596db20557fd409d0c69edd7374530bdc2bfb783318b22b8e8c2183"
+          },
+          "access": {
+            "membershipId": "member-CCC",
+            "membershipGeneration": "1",
+            "accessId": "access-CCC",
+            "accessGeneration": "1",
+            "role": 3
+          },
+          "device": {
+            "deviceId": "device-CCC",
+            "admissionId": "admission-CCC",
+            "admissionGeneration": "1",
+            "signingPublicKey": "040e91c7239c2640d7d28a3e39d4583fa63c0bc0a5df64a4fe672e573045ca78965df65c3b550dba221a22733bb8e0bd6d7e68833575e7a5ae138046543140ad55",
+            "antecedentKind": 1,
+            "antecedentDigest": "cc0ec4bb82321a064cf063777d4cfdfce79bae21430a7a86a5b15b677b96c6d1",
+            "rosterPermissionId": "permission-CCC",
+            "rosterPermissionGeneration": "1"
+          }
+        },
+        "managers": [
+          {
+            "account": {
+              "identity": {
+                "userId": "CCC",
+                "personalOrganizationId": "personal-org-CCC",
+                "personalVaultId": "personal-vault-CCC",
+                "recipientKeyId": "recipient-CCC",
+                "recipientKeyGeneration": "1",
+                "recipientEncryptionPublicKey": "04177c837ae0ac495a61805df2d85ee2fc792e284b65ead58a98e15d9d46072c0163bb58cd4ebea558a24091adb40f4e7226ee14c3a1fb4df39c43bbe2efc7bfd8"
+              },
+              "securityGeneration": "1",
+              "q1Digest": "38bb670bc2105e891725997e341e5735e892c50b76fadaf91896a13962e36809",
+              "bundleDigest": "46a5e81c0596db20557fd409d0c69edd7374530bdc2bfb783318b22b8e8c2183"
+            },
+            "access": {
+              "membershipId": "member-CCC",
+              "membershipGeneration": "1",
+              "accessId": "access-CCC",
+              "accessGeneration": "1",
+              "role": 3
+            },
+            "signers": [
+              {
+                "deviceId": "device-CCC",
+                "admissionId": "admission-CCC",
+                "admissionGeneration": "1",
+                "signingPublicKey": "040e91c7239c2640d7d28a3e39d4583fa63c0bc0a5df64a4fe672e573045ca78965df65c3b550dba221a22733bb8e0bd6d7e68833575e7a5ae138046543140ad55",
+                "antecedentKind": 1,
+                "antecedentDigest": "cc0ec4bb82321a064cf063777d4cfdfce79bae21430a7a86a5b15b677b96c6d1",
+                "rosterPermissionId": "permission-CCC",
+                "rosterPermissionGeneration": "1"
+              }
+            ]
+          }
+        ]
+      },
+      "hex": "6336732e6d616e616765722d726f737465722e686561642e763100010101002a68747470733a2f2f726f737465722d7265766965772e6578616d706c652e696e76616c69643a3434332f000b7465616d2d726576696577000c7661756c742d72657669657700000000000000049d980f34b97ea4a95a4a51c56d5d26c44c1c2c96e401f541f3d29c27ce59b5b30000000000000028000c6d616e6167656d656e742d34ef4526a8a5c3d1e8ebb93903f4f2f51674283812c757d5812af36f66dbd0b38255f28baadf57bd8bf8ccd4aeeb4bf27eccdf13ee5d77bb287a2708f76d2a196200034343430010706572736f6e616c2d6f72672d4343430012706572736f6e616c2d7661756c742d434343000d726563697069656e742d434343000000000000000104177c837ae0ac495a61805df2d85ee2fc792e284b65ead58a98e15d9d46072c0163bb58cd4ebea558a24091adb40f4e7226ee14c3a1fb4df39c43bbe2efc7bfd8000000000000000138bb670bc2105e891725997e341e5735e892c50b76fadaf91896a13962e3680946a5e81c0596db20557fd409d0c69edd7374530bdc2bfb783318b22b8e8c2183000a6d656d6265722d4343430000000000000001000a6163636573732d434343000000000000000103000a6465766963652d434343000d61646d697373696f6e2d4343430000000000000001040e91c7239c2640d7d28a3e39d4583fa63c0bc0a5df64a4fe672e573045ca78965df65c3b550dba221a22733bb8e0bd6d7e68833575e7a5ae138046543140ad5501cc0ec4bb82321a064cf063777d4cfdfce79bae21430a7a86a5b15b677b96c6d1000e7065726d697373696f6e2d4343430000000000000001000100034343430010706572736f6e616c2d6f72672d4343430012706572736f6e616c2d7661756c742d434343000d726563697069656e742d434343000000000000000104177c837ae0ac495a61805df2d85ee2fc792e284b65ead58a98e15d9d46072c0163bb58cd4ebea558a24091adb40f4e7226ee14c3a1fb4df39c43bbe2efc7bfd8000000000000000138bb670bc2105e891725997e341e5735e892c50b76fadaf91896a13962e3680946a5e81c0596db20557fd409d0c69edd7374530bdc2bfb783318b22b8e8c2183000a6d656d6265722d4343430000000000000001000a6163636573732d4343430000000000000001030001000a6465766963652d434343000d61646d697373696f6e2d4343430000000000000001040e91c7239c2640d7d28a3e39d4583fa63c0bc0a5df64a4fe672e573045ca78965df65c3b550dba221a22733bb8e0bd6d7e68833575e7a5ae138046543140ad5501cc0ec4bb82321a064cf063777d4cfdfce79bae21430a7a86a5b15b677b96c6d1000e7065726d697373696f6e2d4343430000000000000001",
+      "commitment": "c19f5f4c36a669f4a034af2945d388c604f405cc56648ca7a8e66dbdfa928db8",
+      "signature": "67f56908a1d219d8e02a719cd247386d4b334e33eae9088054202671ce1ba90ed90ac17d7cd0a01c091ec6406c9f1dc0fc9a53a1e92c38b3c4006b8dfcd19491"
+    }
+  ],
+  "transitionReceipts": [
+    {
+      "record": {
+        "origin": "https://roster-review.example.invalid:443/",
+        "teamOrganizationId": "team-review",
+        "teamVaultId": "vault-review",
+        "kind": 2,
+        "operationId": "management-2",
+        "recordCommitment": "e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead9",
+        "head": {
+          "sequence": "2",
+          "rosterGeneration": "20",
+          "headDigest": "e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead9"
+        },
+        "receiptId": "receipt-2",
+        "operationEvidenceDigest": "83dade5da764cea9250585999634465856f72968a954f368f044a4cb17e2a8bb",
+        "committedAuthorityDigest": "385b961ddc84344cc872087f860cd4ac64fb6b8faf65039f9fbd91399bfd9774"
+      },
+      "hex": "6336732e6d616e616765722d726f737465722e726563656970742e763100010101002a68747470733a2f2f726f737465722d7265766965772e6578616d706c652e696e76616c69643a3434332f000b7465616d2d726576696577000c7661756c742d72657669657702000c6d616e6167656d656e742d32e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead900000000000000020000000000000014e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead90009726563656970742d3283dade5da764cea9250585999634465856f72968a954f368f044a4cb17e2a8bb385b961ddc84344cc872087f860cd4ac64fb6b8faf65039f9fbd91399bfd9774",
+      "commitment": "0f213d6d126d2238cf11d8d25be737f270f883d4cf7105a497e45f3b9c0c0efe"
+    },
+    {
+      "record": {
+        "origin": "https://roster-review.example.invalid:443/",
+        "teamOrganizationId": "team-review",
+        "teamVaultId": "vault-review",
+        "kind": 2,
+        "operationId": "management-3",
+        "recordCommitment": "9d980f34b97ea4a95a4a51c56d5d26c44c1c2c96e401f541f3d29c27ce59b5b3",
+        "head": {
+          "sequence": "3",
+          "rosterGeneration": "30",
+          "headDigest": "9d980f34b97ea4a95a4a51c56d5d26c44c1c2c96e401f541f3d29c27ce59b5b3"
+        },
+        "receiptId": "receipt-3",
+        "operationEvidenceDigest": "195a6dc1e0f3169a212360b6574aa8783819fe523e6a6278e6398e1d813a671a",
+        "committedAuthorityDigest": "54a2970b5fb82f75f07e269dc045fc1a01be26502b3fdf787eae57c98f548591"
+      },
+      "hex": "6336732e6d616e616765722d726f737465722e726563656970742e763100010101002a68747470733a2f2f726f737465722d7265766965772e6578616d706c652e696e76616c69643a3434332f000b7465616d2d726576696577000c7661756c742d72657669657702000c6d616e6167656d656e742d339d980f34b97ea4a95a4a51c56d5d26c44c1c2c96e401f541f3d29c27ce59b5b30000000000000003000000000000001e9d980f34b97ea4a95a4a51c56d5d26c44c1c2c96e401f541f3d29c27ce59b5b30009726563656970742d33195a6dc1e0f3169a212360b6574aa8783819fe523e6a6278e6398e1d813a671a54a2970b5fb82f75f07e269dc045fc1a01be26502b3fdf787eae57c98f548591",
+      "commitment": "2bd760fbbc9430bc7fd4022f40ae82843ee3c96e52969671b76091a72c1072ca"
+    },
+    {
+      "record": {
+        "origin": "https://roster-review.example.invalid:443/",
+        "teamOrganizationId": "team-review",
+        "teamVaultId": "vault-review",
+        "kind": 2,
+        "operationId": "management-4",
+        "recordCommitment": "c19f5f4c36a669f4a034af2945d388c604f405cc56648ca7a8e66dbdfa928db8",
+        "head": {
+          "sequence": "4",
+          "rosterGeneration": "40",
+          "headDigest": "c19f5f4c36a669f4a034af2945d388c604f405cc56648ca7a8e66dbdfa928db8"
+        },
+        "receiptId": "receipt-4",
+        "operationEvidenceDigest": "ef4526a8a5c3d1e8ebb93903f4f2f51674283812c757d5812af36f66dbd0b382",
+        "committedAuthorityDigest": "fbcc93082d5ba3983f93370d9dbc89b4bcd5d2066d9c859ece6e1d9c47b406e3"
+      },
+      "hex": "6336732e6d616e616765722d726f737465722e726563656970742e763100010101002a68747470733a2f2f726f737465722d7265766965772e6578616d706c652e696e76616c69643a3434332f000b7465616d2d726576696577000c7661756c742d72657669657702000c6d616e6167656d656e742d34c19f5f4c36a669f4a034af2945d388c604f405cc56648ca7a8e66dbdfa928db800000000000000040000000000000028c19f5f4c36a669f4a034af2945d388c604f405cc56648ca7a8e66dbdfa928db80009726563656970742d34ef4526a8a5c3d1e8ebb93903f4f2f51674283812c757d5812af36f66dbd0b382fbcc93082d5ba3983f93370d9dbc89b4bcd5d2066d9c859ece6e1d9c47b406e3",
+      "commitment": "36112242e5b11720fa005c892886333b249aad9174846501e780118450020c41"
+    }
+  ],
+  "companion": {
+    "record": {
+      "origin": "https://roster-review.example.invalid:443/",
+      "teamOrganizationId": "team-review",
+      "teamVaultId": "vault-review",
+      "kind": 1,
+      "operationId": "join-requester",
+      "challengeId": "join-challenge",
+      "challenge": "2dd00bd77e0222ced882665481a9c1d9f907309d16e05ed007a1ea63928477a9",
+      "operationEvidenceDigest": "01433e7668d0bfe077bb1d4526ea20de2a4fd69ace1d7ed55a0276eb3fa1caa7",
+      "channelBindingDigest": "69e36568cd8b4659389b9fcfbe1167547f6421e78168bfb439dada2ffddb0146",
+      "receiver": {
+        "account": {
+          "identity": {
+            "userId": "requester",
+            "personalOrganizationId": "personal-org-requester",
+            "personalVaultId": "personal-vault-requester",
+            "recipientKeyId": "recipient-requester",
+            "recipientKeyGeneration": "1",
+            "recipientEncryptionPublicKey": "0454e77a001c3862b97a76647f4336df3cf126acbe7a069c5e5709277324d2920bf599f1bb29f4317542121f8c05a2e7c37171ea77735090081ba7c82f60d0b375"
+          },
+          "securityGeneration": "1",
+          "q1Digest": "8efe2f860e34161f4aa8aeda697213d033480de8797f5ea529ced5e882c02df3",
+          "bundleDigest": "cfdc69d90403712d7b119b384bbdf352d068f3c608b9ad719437d31992909dcc"
+        },
+        "access": {
+          "membershipId": "member-requester",
+          "membershipGeneration": "1",
+          "accessId": "access-requester",
+          "accessGeneration": "1",
+          "role": 1
+        },
+        "device": {
+          "deviceId": "device-requester",
+          "admissionId": "admission-requester",
+          "admissionGeneration": "1",
+          "signingPublicKey": "04db474918ec62ad7eb652b8b0af585aba9b2f394723ab103776e27d7d8c2aa4cb85811d39bb743f28439794607b06d52b8a249c47830a37d221db656c94a7ab55",
+          "antecedentKind": 1,
+          "antecedentDigest": "694ab1152d3e2d721a3a1b318ea8fd5e90aa21b863e3fa87df7c54ffced33401"
+        }
+      },
+      "grantor": {
+        "account": {
+          "identity": {
+            "userId": "BB",
+            "personalOrganizationId": "personal-org-BB",
+            "personalVaultId": "personal-vault-BB",
+            "recipientKeyId": "recipient-BB",
+            "recipientKeyGeneration": "1",
+            "recipientEncryptionPublicKey": "04741dd5bda817d95e4626537320e5d55179983028b2f82c99d500c5ee8624e3c40770b46a9c385fdc567383554887b1548eeb912c35ba5ca71995ff22cd4481d3"
+          },
+          "securityGeneration": "1",
+          "q1Digest": "7b9f8029ecbbde8f6f949abd6d76194bb15c91c7f1d645ea7a2f244d18e39651",
+          "bundleDigest": "2285e12a7fd13cbc987be1001c0fd68cf00e6c8768452e89ca2e452aeb622a56"
+        },
+        "access": {
+          "membershipId": "member-BB",
+          "membershipGeneration": "1",
+          "accessId": "access-BB",
+          "accessGeneration": "1",
+          "role": 3
+        },
+        "device": {
+          "deviceId": "device-BB",
+          "admissionId": "admission-BB",
+          "admissionGeneration": "1",
+          "signingPublicKey": "04c0dd241a50d48f99fcc7a186a6d44e0763ec90478e1def8e36f5c4e950d67afb8286732ea96548b841a7cdc6eac062d8da78e57ce03ea2d60cbcd16bd8caec6c",
+          "antecedentKind": 1,
+          "antecedentDigest": "96fa61a607af5e44bfb2564fc1e2b26df86fb1ecb31095014a085c08469cce20",
+          "rosterPermissionId": "permission-BB",
+          "rosterPermissionGeneration": "1"
+        }
+      },
+      "head": {
+        "sequence": "2",
+        "rosterGeneration": "20",
+        "headDigest": "e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead9"
+      },
+      "consent": 1
+    },
+    "hex": "6336732e6d616e616765722d726f737465722e636f6d70616e696f6e2e763100010101002a68747470733a2f2f726f737465722d7265766965772e6578616d706c652e696e76616c69643a3434332f000b7465616d2d726576696577000c7661756c742d72657669657701000e6a6f696e2d726571756573746572000e6a6f696e2d6368616c6c656e67652dd00bd77e0222ced882665481a9c1d9f907309d16e05ed007a1ea63928477a901433e7668d0bfe077bb1d4526ea20de2a4fd69ace1d7ed55a0276eb3fa1caa769e36568cd8b4659389b9fcfbe1167547f6421e78168bfb439dada2ffddb014600097265717565737465720016706572736f6e616c2d6f72672d7265717565737465720018706572736f6e616c2d7661756c742d7265717565737465720013726563697069656e742d72657175657374657200000000000000010454e77a001c3862b97a76647f4336df3cf126acbe7a069c5e5709277324d2920bf599f1bb29f4317542121f8c05a2e7c37171ea77735090081ba7c82f60d0b37500000000000000018efe2f860e34161f4aa8aeda697213d033480de8797f5ea529ced5e882c02df3cfdc69d90403712d7b119b384bbdf352d068f3c608b9ad719437d31992909dcc00106d656d6265722d726571756573746572000000000000000100106163636573732d72657175657374657200000000000000010100106465766963652d726571756573746572001361646d697373696f6e2d726571756573746572000000000000000104db474918ec62ad7eb652b8b0af585aba9b2f394723ab103776e27d7d8c2aa4cb85811d39bb743f28439794607b06d52b8a249c47830a37d221db656c94a7ab5501694ab1152d3e2d721a3a1b318ea8fd5e90aa21b863e3fa87df7c54ffced3340100024242000f706572736f6e616c2d6f72672d42420011706572736f6e616c2d7661756c742d4242000c726563697069656e742d4242000000000000000104741dd5bda817d95e4626537320e5d55179983028b2f82c99d500c5ee8624e3c40770b46a9c385fdc567383554887b1548eeb912c35ba5ca71995ff22cd4481d300000000000000017b9f8029ecbbde8f6f949abd6d76194bb15c91c7f1d645ea7a2f244d18e396512285e12a7fd13cbc987be1001c0fd68cf00e6c8768452e89ca2e452aeb622a5600096d656d6265722d4242000000000000000100096163636573732d424200000000000000010300096465766963652d4242000c61646d697373696f6e2d4242000000000000000104c0dd241a50d48f99fcc7a186a6d44e0763ec90478e1def8e36f5c4e950d67afb8286732ea96548b841a7cdc6eac062d8da78e57ce03ea2d60cbcd16bd8caec6c0196fa61a607af5e44bfb2564fc1e2b26df86fb1ecb31095014a085c08469cce20000d7065726d697373696f6e2d4242000000000000000100000000000000020000000000000014e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead901",
+    "commitment": "57b0517ec8cb85e8166546d493220e8a8ea3e13e1f1c3e1c609f926c7c126eac",
+    "grantorSignature": "f7120a01ae3d274253718f6f38336046965793cbea40661f7bbfa0421cd4c0c7fc9b52f5b869b457468a3a2783d4eba1dc303c9eb02bcb9622c08032fcb0a69a",
+    "receiverSignature": "04905e75173ba660cb54fa02c6f8cecb5f5f13eb7c354ef27c1668a7dbce0c1ae4fab84c03bc8a4e202ce6efc7b7359c3a1cad23ac34d95a1e3a6a755410cde6"
+  },
+  "admissionReceipt": {
+    "record": {
+      "origin": "https://roster-review.example.invalid:443/",
+      "teamOrganizationId": "team-review",
+      "teamVaultId": "vault-review",
+      "kind": 1,
+      "operationId": "join-requester",
+      "recordCommitment": "57b0517ec8cb85e8166546d493220e8a8ea3e13e1f1c3e1c609f926c7c126eac",
+      "head": {
+        "sequence": "2",
+        "rosterGeneration": "20",
+        "headDigest": "e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead9"
+      },
+      "receiptId": "join-receipt",
+      "operationEvidenceDigest": "01433e7668d0bfe077bb1d4526ea20de2a4fd69ace1d7ed55a0276eb3fa1caa7",
+      "committedAuthorityDigest": "5c9ac6f93228a0c520258a061b8ab055bae85d5fac4ef3e93eb9a6b03c66b1d4"
+    },
+    "hex": "6336732e6d616e616765722d726f737465722e726563656970742e763100010101002a68747470733a2f2f726f737465722d7265766965772e6578616d706c652e696e76616c69643a3434332f000b7465616d2d726576696577000c7661756c742d72657669657701000e6a6f696e2d72657175657374657257b0517ec8cb85e8166546d493220e8a8ea3e13e1f1c3e1c609f926c7c126eac00000000000000020000000000000014e2b3629b16d5d3897e95cc275f02208563120046d387a64c77f6bfaca303ead9000c6a6f696e2d7265636569707401433e7668d0bfe077bb1d4526ea20de2a4fd69ace1d7ed55a0276eb3fa1caa75c9ac6f93228a0c520258a061b8ab055bae85d5fac4ef3e93eb9a6b03c66b1d4",
+    "commitment": "8ea138bb06dc2a7cdef19939daeaf196e0fe898fc86ede181fbdba501a6a61b3"
+  }
+}
