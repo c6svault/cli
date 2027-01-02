@@ -38,6 +38,17 @@ type itemChangeInput struct {
 	Changes []itemChangeSpec `json:"changes"`
 }
 
+// itemIDs names the items that exist already.
+func (i itemChangeInput) itemIDs() []string {
+	var ids []string
+	for _, change := range i.Changes {
+		if change.ItemID != "" {
+			ids = append(ids, change.ItemID)
+		}
+	}
+	return ids
+}
+
 // itemChangeSpec creates an item when ItemID is empty.
 type itemChangeSpec struct {
 	ItemID   string            `json:"itemId,omitempty"`
@@ -80,7 +91,7 @@ type changedFieldResult struct {
 
 // itemChangeVault is the Personal vault, or an organizationItemVault.
 type itemChangeVault interface {
-	MetadataItems(context.Context, account.Profile, string) ([]typedvault.ItemMetadata, error)
+	ItemMetadata(context.Context, account.Profile, string, []string) ([]typedvault.ItemMetadata, error)
 	Status(string) (remote.VaultConnection, error)
 	PutDirect(context.Context, account.Profile, string, []typedvault.Item) (int, error)
 	Converted(string) (bool, error)
@@ -248,7 +259,7 @@ func (r itemChangeRuntime) request(input itemChangeInput, wait, machine bool, st
 		fmt.Fprintln(stderr, "remote vault is not connected; run `c6s vault connect`")
 		return 1
 	}
-	items, err := r.vault.MetadataItems(ctx, profile, token)
+	items, err := r.vault.ItemMetadata(ctx, profile, token, input.itemIDs())
 	if err != nil {
 		writeRemoteItemReadError(stderr, machine, err)
 		return 1

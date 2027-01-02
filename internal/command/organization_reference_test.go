@@ -24,11 +24,15 @@ type organizationVaults struct {
 	err  error
 }
 
-func (v organizationVaults) OrganizationItems(_ context.Context, _ account.Profile, _ string, vault actionintent.VaultReference) ([]typedvault.ItemMetadata, error) {
+func (v organizationVaults) OrganizationItemMetadata(_ context.Context, _ account.Profile, _ string, vault actionintent.VaultReference, _ []string) ([]typedvault.ItemMetadata, error) {
 	if v.err != nil || vault.String() != teamVault {
 		return nil, cmp.Or(v.err, error(remote.ErrOrganizationVaultMissing))
 	}
 	return v.team, nil
+}
+
+func (v organizationVaults) OrganizationItems(ctx context.Context, profile account.Profile, token string, vault actionintent.VaultReference) ([]typedvault.ItemMetadata, error) {
+	return v.OrganizationItemMetadata(ctx, profile, token, vault, nil)
 }
 
 func teamItems() []typedvault.ItemMetadata {

@@ -21,8 +21,7 @@ const remoteGroupUsage = "usage: c6s item group <item> --remote --expected-revis
 const remoteGroupListUsage = "usage: c6s item list --remote [--vault <vault>] [--group-state|--ungrouped] [--json]"
 
 type remoteGroupingService interface {
-	GroupingSummaries(context.Context, account.Profile, string) ([]typedvault.GroupSummary, error)
-	RequestItems(context.Context, account.Profile, string, []remote.RequestItemReference) ([]typedvault.Item, error)
+	ItemMetadata(context.Context, account.Profile, string, []string) ([]typedvault.ItemMetadata, error)
 	Status(string) (remote.VaultConnection, error)
 	PutForConnection(context.Context, account.Profile, string, typedvault.Item, remote.VaultConnection) error
 }
@@ -129,13 +128,13 @@ func runRemoteGroup(args []string, machine bool, stdin io.Reader, stdout, stderr
 	}
 	// Refuse malformed, assigned or stale metadata before opening even the
 	// selected item's secret envelope. The exact revision is checked again.
-	summaries, e := groups.GroupingSummaries(ctx, profile, string(token))
+	metadata, e := groups.ItemMetadata(ctx, profile, string(token), []string{id})
 	if e != nil {
 		fmt.Fprintln(stderr, "metadata-only grouping list failed")
 		return 1
 	}
 	matches := 0
-	for _, summary := range summaries {
+	for _, summary := range metadata {
 		if summary.ID == id && summary.Revision == revision && summary.GroupState == typedvault.GroupUngrouped {
 			matches++
 		}
@@ -146,7 +145,7 @@ func runRemoteGroup(args []string, machine bool, stdin io.Reader, stdout, stderr
 	}
 	// The exact selected live revision is opened solely for encrypted resealing;
 	// never open other items or expose/examine field values for classification.
-	items, e := groups.RequestItems(ctx, profile, string(token), []remote.RequestItemReference{{ItemID: id, Revision: revision}})
+	items, e := service.Items(ctx, profile, string(token), id)
 	if e != nil || len(items) != 1 || items[0].ID != id || items[0].Revision != revision {
 		fmt.Fprintln(stderr, "exact current item revision unavailable; refresh metadata")
 		return 1

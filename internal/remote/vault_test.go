@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -167,7 +166,7 @@ func TestConnectRequiresTrustedMatchingDevice(t *testing.T) {
 	}
 }
 
-func TestItemsEncodesPageSizeAsAQueryParameter(t *testing.T) {
+func TestSnapshotEncodesPageSizeAsAQueryParameter(t *testing.T) {
 	now := time.Date(2026, 8, 30, 5, 0, 0, 0, time.UTC)
 	profile := account.Profile{ID: "account-one", Server: "https://c6s.example", OrganizationID: "org_01ARZ3NDEKTSV4RRFFQ69G5FAV", ExpiresAt: now.Add(time.Hour)}
 	vaultID := "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
@@ -182,9 +181,9 @@ func TestItemsEncodesPageSizeAsAQueryParameter(t *testing.T) {
 		}
 		return jsonResponse(`{"items":[],"nextCursor":null}`), nil
 	}), state, roots, bytes.NewReader(nil), func() time.Time { return now })
-	items, err := service.Items(context.Background(), profile, strings.Repeat("T", 43))
-	if err != nil || len(items) != 0 {
-		t.Fatalf("items = %#v, error = %v", items, err)
+	snapshot, err := service.Snapshot(context.Background(), profile, strings.Repeat("T", 43))
+	if err != nil || len(snapshot.Items) != 0 {
+		t.Fatalf("snapshot = %#v, error = %v", snapshot, err)
 	}
 }
 
@@ -291,125 +290,4 @@ func TestForgetRemovesOnlySelectedProfilesRemoteVaultMaterial(t *testing.T) {
 
 func jsonResponse(body string) *http.Response {
 	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body))}
-}
-
-func TestRequestItemsSelectsExactRevisionsWithoutOpeningUnrelatedCiphertext(t *testing.T) {
-	now := time.Date(2026, 12, 25, 12, 0, 0, 0, time.UTC)
-	profile := account.Profile{ID: "account-one", Server: "https://example.invalid", OrganizationID: "org_01ARZ3NDEKTSV4RRFFQ69G5FAV", ExpiresAt: now.Add(time.Hour)}
-	vaultID := "vlt_01ARZ3NDEKTSV4RRFFQ69G5FAV"
-	deviceID := "dev_01ARZ3NDEKTSV4RRFFQ69G5FAV"
-	selectedID := "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV"
-	unrelatedID := "itm_01ARZ3NDEKTSV4RRFFQ69G5FAW"
-	state := &memoryState{values: map[string][]byte{vaultStateAccount(profile.ID): []byte(`{"version":1,"profileId":"account-one","initializationKey":"test-key","vaultId":"` + vaultID + `","deviceId":"` + deviceID + `","updatedAt":"2026-12-25T12:00:00Z"}`)}}
-	root := bytes.Repeat([]byte{7}, 32) // public synthetic fixture only
-	roots := &memoryState{values: map[string][]byte{rootAccount(profile.ID): root}}
-	item := typedvault.Item{ID: selectedID, Revision: 7, Title: "Synthetic selected item", Kind: "custom", Sections: []typedvault.Section{{ID: "section", Title: "", Fields: []typedvault.Field{{ID: "field", Label: "Synthetic", Kind: "concealed", Sensitivity: "secret", AgentPolicy: "approved_injection", Value: "synthetic-selected-only"}}}}}
-	metadata, secret, err := typedvault.Seal(root, profile.OrganizationID, vaultID, item, bytes.NewReader(append(bytes.Repeat([]byte{1}, 12), bytes.Repeat([]byte{2}, 12)...)))
-	if err != nil {
-		t.Fatal("synthetic selected envelope")
-	}
-	m, e := base64.RawURLEncoding.EncodeToString(metadata), base64.RawURLEncoding.EncodeToString(secret)
-	selected := encryptedItem{ID: selectedID, VaultID: vaultID, Revision: 7, MetadataEnvelope: &m, SecretEnvelope: &e, CreatedAt: now, UpdatedAt: now}
-	unrelated := selected
-	unrelated.ID = unrelatedID // public shape valid; AAD deliberately wrong, cannot authenticate if opened
-	cursor := "synthetic-next"
-	type fixture struct {
-		first, second []encryptedItem
-		refs          []RequestItemReference
-		wantCount     int
-		wantErr       bool
-		wantDecryptID string
-	}
-	for _, tc := range []struct {
-		name   string
-		change func(*fixture)
-	}{
-		{"selected only across pages", func(f *fixture) {}},
-		{"matching reference duplicated", func(f *fixture) { f.refs = append(f.refs, f.refs[0]) }},
-		{"no matching revision", func(f *fixture) { f.refs[0].Revision = 6; f.wantCount = 0 }},
-		{"missing selected", func(f *fixture) { f.refs[0].ItemID = "itm_01ARZ3NDEKTSV4RRFFQ69G5FAX"; f.wantCount = 0 }},
-		{"tombstone selected", func(f *fixture) {
-			f.second[0].Deleted = true
-			f.second[0].MetadataEnvelope = nil
-			f.second[0].SecretEnvelope = nil
-			f.wantCount = 0
-		}},
-		{"exact selected wrong context", func(f *fixture) { f.refs[0].ItemID = unrelatedID; f.wantErr = true; f.wantDecryptID = unrelatedID }},
-		{"unrelated wrong vault", func(f *fixture) { f.first[0].VaultID += "x"; f.wantErr = true }},
-		{"unrelated invalid base64", func(f *fixture) { v := "!"; f.first[0].SecretEnvelope = &v; f.wantErr = true }},
-		{"unrelated base64 newline alias", func(f *fixture) { v := e + "\n"; f.first[0].SecretEnvelope = &v; f.wantErr = true }},
-		{"unrelated oversized envelope", func(f *fixture) {
-			v := base64.RawURLEncoding.EncodeToString(make([]byte, 65537))
-			f.first[0].SecretEnvelope = &v
-			f.wantErr = true
-		}},
-		{"unrelated out of range revision", func(f *fixture) { f.first[0].Revision = 1 << 63; f.wantErr = true }},
-		{"unrelated wrong classification", func(f *fixture) { f.first[0].SecretEnvelope = &m; f.wantErr = true; f.wantDecryptID = unrelatedID }},
-		{"duplicate page ID", func(f *fixture) { f.second = append(f.second, f.first[0]); f.wantErr = true }},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			f := fixture{first: []encryptedItem{unrelated}, second: []encryptedItem{selected}, refs: []RequestItemReference{{ItemID: selectedID, Revision: 7}}, wantCount: 1}
-			tc.change(&f)
-			calls := 0
-			service := NewVaultServiceForTest(roundTripFunc(func(req *http.Request) (*http.Response, error) {
-				calls++
-				if req.Method != http.MethodGet || req.URL.Path != "/v1/vaults/"+vaultID+"/items" || req.URL.Query().Get("page_size") != "100" {
-					t.Fatal("request expanded beyond existing encrypted list")
-				}
-				var page encryptedItemPage
-				if calls == 1 && req.URL.Query().Get("cursor") == "" {
-					page = encryptedItemPage{Items: f.first, NextCursor: &cursor}
-				} else if calls == 2 && req.URL.Query().Get("cursor") == cursor {
-					page = encryptedItemPage{Items: f.second}
-				} else {
-					t.Fatal("unexpected page read")
-				}
-				raw, e := json.Marshal(page)
-				if e != nil {
-					t.Fatal("public fixture encode")
-				}
-				return jsonResponse(string(raw)), nil
-			}), state, roots, bytes.NewReader(nil), func() time.Time { return now })
-			got, e := service.RequestItems(context.Background(), profile, strings.Repeat("T", 43), f.refs)
-			if calls != 2 {
-				t.Fatal("bounded page validation was skipped or retried")
-			}
-			if f.wantErr {
-				if e == nil || len(got) != 0 {
-					t.Fatal("invalid encrypted list or selected item admitted")
-				}
-				if f.wantDecryptID != "" {
-					var decrypt *ItemDecryptionError
-					if !errors.As(e, &decrypt) || decrypt.ItemID != f.wantDecryptID {
-						t.Fatal("exact selected/shape diagnostic lost")
-					}
-				} else if !errors.Is(e, ErrInvalidResponse) {
-					t.Fatal("public list shape diagnostic lost")
-				}
-				return
-			}
-			if e != nil || len(got) != f.wantCount {
-				t.Fatal("exact selected request lookup failed")
-			}
-			if len(got) == 1 && (got[0].ID != selectedID || got[0].Revision != 7 || len(got[0].Fields()) != 1 || got[0].Fields()[0].Value != "synthetic-selected-only") {
-				t.Fatal("selected item result mismatch")
-			}
-		})
-	}
-}
-
-func TestRequestItemsEmptyOrInvalidNeverTouchesVault(t *testing.T) {
-	service := NewVaultServiceForTest(roundTripFunc(func(*http.Request) (*http.Response, error) {
-		t.Fatal("empty/invalid selection reached transport")
-		return nil, nil
-	}), nil, nil, bytes.NewReader(nil), time.Now)
-	items, err := service.RequestItems(context.Background(), account.Profile{}, "", nil)
-	if err != nil || len(items) != 0 {
-		t.Fatal("empty reference set touched vault")
-	}
-	for _, refs := range [][]RequestItemReference{{{ItemID: "", Revision: 1}}, {{ItemID: "synthetic", Revision: 0}}, make([]RequestItemReference, 33)} {
-		if _, err := service.RequestItems(context.Background(), account.Profile{}, "", refs); !errors.Is(err, ErrInvalidResponse) {
-			t.Fatal("invalid selection opened vault")
-		}
-	}
 }

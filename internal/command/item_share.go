@@ -262,7 +262,7 @@ func (r itemShareRuntime) request(ctx context.Context, o itemShareOptions, profi
 	if !connection.Connected {
 		return fail(remote.ErrNotRegistered)
 	}
-	items, err := r.vault.MetadataItems(ctx, profile, token)
+	items, err := r.vault.ItemMetadata(ctx, profile, token, []string{o.item})
 	if err != nil {
 		return fail(err)
 	}

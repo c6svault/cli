@@ -23,7 +23,7 @@ type remoteEditService struct {
 	putErr  error
 }
 
-func (s *remoteEditService) Items(context.Context, account.Profile, string) ([]typedvault.Item, error) {
+func (s *remoteEditService) Items(context.Context, account.Profile, string, ...string) ([]typedvault.Item, error) {
 	s.reads++
 	return s.items, s.readErr
 }

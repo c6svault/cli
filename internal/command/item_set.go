@@ -126,7 +126,7 @@ func runRemoteItemSet(args []string, machineReadable bool, stdin io.Reader, stdo
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	items, err := service.Items(ctx, profile, string(token))
+	items, err := service.Items(ctx, profile, string(token), id)
 	if err != nil {
 		writeRemoteItemReadError(stderr, machineReadable, err)
 		return 1

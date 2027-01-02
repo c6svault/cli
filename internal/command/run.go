@@ -468,13 +468,14 @@ func extractProfileSelector(args []string, environment string) ([]string, string
 }
 
 type remoteItemService interface {
-	Items(context.Context, account.Profile, string) ([]typedvault.Item, error)
+	Items(context.Context, account.Profile, string, ...string) ([]typedvault.Item, error)
 	Put(context.Context, account.Profile, string, typedvault.Item) error
 	Delete(context.Context, account.Profile, string, string, uint64) error
 }
 
 type remoteItemMetadataService interface {
 	MetadataItems(context.Context, account.Profile, string) ([]typedvault.ItemMetadata, error)
+	ItemMetadata(context.Context, account.Profile, string, []string) ([]typedvault.ItemMetadata, error)
 }
 
 type remoteFieldView struct {
@@ -570,7 +571,7 @@ func runRemoteItemsWithInput(args []string, stdin io.Reader, stdout, stderr io.W
 	if filtered[0] == "delete" {
 		return deleteRemoteItem(ctx, filtered[1], machineReadable, stdout, stderr, profile, string(token), service)
 	}
-	items, err := service.Items(ctx, profile, string(token))
+	items, err := service.Items(ctx, profile, string(token), filtered[1])
 	if err != nil {
 		writeRemoteItemReadError(stderr, machineReadable, err)
 		return 1
@@ -636,7 +637,12 @@ func readRemoteItemMetadata(parent context.Context, filtered []string, machineRe
 		fmt.Fprintln(stderr, "metadata-only item read unavailable")
 		return 1
 	}
-	items, err := metadataService.MetadataItems(ctx, profile, string(token))
+	var items []typedvault.ItemMetadata
+	if filtered[0] == "list" {
+		items, err = metadataService.MetadataItems(ctx, profile, string(token))
+	} else {
+		items, err = metadataService.ItemMetadata(ctx, profile, string(token), filtered[1:2])
+	}
 	if ctx.Err() != nil {
 		return writeItemMetadataInterrupted(stderr, machineReadable, ctx.Err())
 	}
@@ -751,7 +757,7 @@ func runRemoteItemPolicy(id, field, policy string, machineReadable bool, stdout,
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	items, err := service.Items(ctx, profile, string(token))
+	items, err := service.Items(ctx, profile, string(token), id)
 	if err != nil {
 		writeRemoteItemReadError(stderr, machineReadable, err)
 		return 1
@@ -1232,7 +1238,7 @@ func deleteRemoteItem(ctx context.Context, itemID string, machineReadable bool, 
 		fmt.Fprintln(stderr, "metadata-only item read unavailable")
 		return 1
 	}
-	items, err := metadataService.MetadataItems(ctx, profile, token)
+	items, err := metadataService.ItemMetadata(ctx, profile, token, []string{itemID})
 	if err != nil {
 		writeRemoteItemReadError(stderr, machineReadable, err)
 		return 1

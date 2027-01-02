@@ -23,6 +23,9 @@ func (f *interruptItemMetadataFixture) MetadataItems(context.Context, account.Pr
 	f.stop()
 	return []typedvault.ItemMetadata{{Summary: typedvault.Summary{ID: "itm_test", Title: "synthetic-late-metadata"}}}, nil
 }
+func (f *interruptItemMetadataFixture) ItemMetadata(ctx context.Context, profile account.Profile, token string, _ []string) ([]typedvault.ItemMetadata, error) {
+	return f.MetadataItems(ctx, profile, token)
+}
 func (f *interruptItemMetadataFixture) GroupingSummaries(context.Context, account.Profile, string) ([]typedvault.GroupSummary, error) {
 	f.calls++
 	f.stop()
