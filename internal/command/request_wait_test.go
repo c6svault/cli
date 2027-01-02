@@ -302,6 +302,7 @@ func TestApprovalWaitExecuteUsesRootContextAndRunsOnlyOnce(t *testing.T) {
 		intent.Process.Executable = os.Args[0]
 		intent.Process.Arguments = []string{"-test.run=^TestWindowsRequestFixture$"}
 	}
+	recordFiles(t, &intent)
 	request := approvalState("approved", "available")
 	actions := &lifecycleActions{requests: []remote.ActionRequest{request}, intents: map[string]actionintent.Intent{approvalWaitID: intent}}
 	var out, stderr bytes.Buffer

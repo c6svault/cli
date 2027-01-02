@@ -24,7 +24,11 @@ type admissionVault struct {
 
 func TestWindowsStartupFailureReportsConsumedGrantWithoutProcessStart(t *testing.T) {
 	intent, vault := syntheticInput()
-	intent.Process.Executable = filepath.Join(t.TempDir(), "missing.exe")
+	intent.Process.Executable = filepath.Join(t.TempDir(), "broken.exe")
+	if err := os.WriteFile(intent.Process.Executable, []byte("not a program"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	recordFiles(t, &intent)
 	request := remote.ActionRequest{ID: "req_synthetic", State: "approved", GrantState: "available", ExpiresAt: time.Now().Add(time.Minute)}
 	actions := &lifecycleActions{intents: map[string]actionintent.Intent{request.ID: intent}, requests: []remote.ActionRequest{request}}
 	var out, diagnostic bytes.Buffer

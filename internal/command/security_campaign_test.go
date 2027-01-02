@@ -170,6 +170,7 @@ func TestSecurityCampaignInterruptedExecution(t *testing.T) {
 		Secrets:     []actionintent.SecretReference{{ItemID: lifecycleItem, FieldID: "fld_synthetic", Revision: 1, Environment: "C6S_CAMPAIGN_VALUE"}},
 		Attachments: []actionintent.AttachmentReference{{ItemID: lifecycleItem, AttachmentID: lifecycleAttachment, Revision: 1, Environment: "C6S_CAMPAIGN_FILE"}},
 	}}
+	recordFiles(t, &intent)
 	actions.requests = []remote.ActionRequest{approvalState("approved", "available")}
 	actions.intents[approvalWaitID] = intent
 	ctx, cancel := context.WithCancel(context.Background())
@@ -238,6 +239,7 @@ waitReady:
 	next := "req_01ARZ3NDEKTSV4RRFFQ69G5FAW"
 	fresh, freshVault := syntheticInput()
 	fresh.Process.Executable = "/usr/bin/true"
+	recordFiles(t, &fresh)
 	actions.requests = append(actions.requests, remote.ActionRequest{ID: next, State: "approved", GrantState: "available", ExpiresAt: time.Now().Add(time.Minute)})
 	actions.intents[next] = fresh
 	out.Reset()

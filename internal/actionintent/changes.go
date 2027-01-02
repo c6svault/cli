@@ -78,7 +78,7 @@ func validateItemChanges(intent Intent) error {
 }
 
 func emptyProcess(process Process) bool {
-	return process.Executable == "" && process.WorkingDirectory == "" && process.Arguments == nil && process.Secrets == nil && process.Attachments == nil
+	return process.Executable == "" && process.WorkingDirectory == "" && process.Arguments == nil && process.Secrets == nil && process.Attachments == nil && process.Files == nil
 }
 
 func validItemChange(change ItemChange) bool {

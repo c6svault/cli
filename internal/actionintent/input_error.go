@@ -26,6 +26,9 @@ var inputMessages = map[string]string{
 	"request_input_nul":                 "Referenced field contains a NUL byte and cannot be supplied as an environment value.",
 	"request_totp_invalid":              "Referenced authenticator configuration is invalid; no code was generated.",
 	"request_item_revision_unavailable": "Referenced item or exact revision is unavailable; inspect current metadata before creating a new request.",
+	"request_file_changed":              "The program or a script of this request isn't the approved one anymore. Nothing ran. Make a new request.",
+	"request_program_unavailable":       "The program of this request doesn't exist or isn't a file.",
+	"request_files_unreadable":          "The program and scripts of this request could not be checked, or there are too many of them.",
 	"request_field_unavailable":         "Referenced field is absent from the exact item revision; inspect current metadata.",
 }
 

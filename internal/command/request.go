@@ -81,6 +81,7 @@ type actionRequestView struct {
 	Arguments           []string                           `json:"arguments"`
 	SecretBindings      []actionintent.SecretReference     `json:"secretBindings"`
 	AttachmentBindings  []actionintent.AttachmentReference `json:"attachmentBindings,omitempty"`
+	CheckedFiles        []actionintent.CheckedFile         `json:"checkedFiles,omitempty"`
 	OTPSession          *actionintent.OTPSession           `json:"otpSession,omitempty"`
 	ItemChanges         []itemChangeView                   `json:"itemChanges,omitempty"`
 	Share               *actionintent.Share                `json:"share,omitempty"`
@@ -239,6 +240,9 @@ func createActionRequestWithDefaults(ctx context.Context, args []string, stdout,
 			return 1
 		}
 	}
+	if intent.Process.Files, err = checkedFiles(intent.Process); err != nil {
+		return writeCheckedFilesError(stderr, err, "create", machineReadable)
+	}
 	request, err := actions.Create(ctx, profile, token, connection, intent)
 	if err != nil {
 		if writeCredentialStoreError(stderr, err, machineReadable) {
@@ -253,6 +257,9 @@ func createActionRequestWithDefaults(ctx context.Context, args []string, stdout,
 	}
 	fmt.Fprintf(stdout, "Approval requested: %s\n", request.ID)
 	fmt.Fprintf(stdout, "  %s\n  Expires: %s\n  Execution window: %s\n", intent.Summary, request.ExpiresAt.Local().Format(time.RFC3339), time.Duration(view.ExecutionTTLSeconds)*time.Second)
+	for _, file := range view.CheckedFiles {
+		fmt.Fprintf(stdout, "  Checked before it runs: %s\n", file.Path)
+	}
 	if intentUsesTOTP(intent) {
 		fmt.Fprintln(stdout, "No code was generated. The approving device supplies codes only for the approved window.")
 		fmt.Fprintln(stdout, "Approve the exact request in the c6s app, then wait and execute once with `c6s request wait "+request.ID+" --execute`")
@@ -345,6 +352,9 @@ func inspectActionRequest(ctx context.Context, args []string, stdout, stderr io.
 	for _, argument := range view.Arguments {
 		fmt.Fprintf(stdout, "Argument: %s\n", argument)
 	}
+	for _, file := range view.CheckedFiles {
+		fmt.Fprintf(stdout, "Checked before it runs: %s\n", file.Path)
+	}
 	for _, reference := range view.SecretBindings {
 		use := reference.Use
 		if use == "" {
@@ -388,6 +398,9 @@ func executeActionRequest(ctx context.Context, args []string, stdout, stderr io.
 	}
 	if err = validateNativeProcess(intent.Process); err != nil {
 		return nativeProcessFailure(stderr, machineReadable, err)
+	}
+	if err := confirmCheckedFiles(intent.Process); err != nil {
+		return writeCheckedFilesError(stderr, err, "execute", machineReadable)
 	}
 	if err := actions.CanOpen(profile.ID, requestID); err != nil {
 		if !writeCredentialStoreError(stderr, err, machineReadable) {
@@ -479,6 +492,11 @@ func executeActionRequest(ctx context.Context, args []string, stdout, stderr io.
 	}()
 	suppressOutput := hasShortProtectedInput(secrets)
 	processOut, processErr := limitedBuffer{discard: suppressOutput}, limitedBuffer{discard: suppressOutput}
+	// Downloads and a wait for a fresh code can take a while, so compare once more.
+	if err := confirmCheckedFiles(intent.Process); err != nil {
+		fmt.Fprintf(stderr, "%s. The process was not started and got no value, but the one-time grant was consumed. Make a new request\n", err)
+		return 1
+	}
 	processStarted, runErr := runApprovedProcessWithStatus(ctx, intent.Process, bindings, &processOut, &processErr, approvedProcessTerminationGrace)
 	redactedOut, redactedErr := redactOutput(processOut.Bytes(), secrets), redactOutput(processErr.Bytes(), secrets)
 	suppressionReason := ""
@@ -769,7 +787,7 @@ func mapActionRequestView(request remote.ActionRequest, intent actionintent.Inte
 	view := actionRequestView{ID: request.ID, State: request.State, GrantState: request.GrantState,
 		EffectiveState: effectiveActionRequestState(request), Summary: intent.Summary, Executable: intent.Process.Executable,
 		Arguments: intent.Process.Arguments, SecretBindings: intent.Process.Secrets,
-		AttachmentBindings: intent.Process.Attachments, IssuedAt: request.IssuedAt, ExpiresAt: request.ExpiresAt,
+		AttachmentBindings: intent.Process.Attachments, CheckedFiles: intent.Process.Files, IssuedAt: request.IssuedAt, ExpiresAt: request.ExpiresAt,
 		ApprovalTTLSeconds: int64(request.ExpiresAt.Sub(request.IssuedAt) / time.Second), ExecutionTTLSeconds: executionTTL, OTPSession: intent.OTPSession, ItemChanges: mapItemChanges(intent.Changes), Share: intent.Share,
 		OrganizationActions: mapOrganizationActions(intent.OrganizationActions)}
 	if intent.OTPSession != nil || intent.Changes != nil || intent.Share != nil || intent.OrganizationActions != nil {

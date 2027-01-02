@@ -11,11 +11,14 @@ import (
 
 const (
 	maximumJSON = 64 << 10
+	// MaximumCheckedFiles bounds the files of one process request (RFC 0040).
+	MaximumCheckedFiles = 128
 )
 
 var (
 	ErrInvalidIntent = errors.New("invalid action intent")
 	environmentName  = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
+	contentDigest    = regexp.MustCompile(`^[0-9a-f]{64}$`)
 )
 
 type Binding struct {
@@ -45,12 +48,20 @@ type AttachmentReference struct {
 	Environment  string          `json:"environment"`
 }
 
+// CheckedFile is the exact content the owner approves for a program or script (RFC 0040).
+type CheckedFile struct {
+	Path   string `json:"path"`
+	SHA256 string `json:"sha256"`
+}
+
+// Files is nil in a request from a CLI that doesn't check files.
 type Process struct {
 	Executable       string                `json:"executable"`
 	Arguments        []string              `json:"arguments"`
 	WorkingDirectory string                `json:"workingDirectory,omitempty"`
 	Secrets          []SecretReference     `json:"secrets"`
 	Attachments      []AttachmentReference `json:"attachments,omitempty"`
+	Files            []CheckedFile         `json:"files,omitzero"`
 }
 
 // Recipient is one fresh public key the approver may seal the result to.
@@ -127,6 +138,9 @@ func Validate(intent Intent) error {
 			return ErrInvalidIntent
 		}
 	}
+	if !validCheckedFiles(intent.Process.Files) {
+		return ErrInvalidIntent
+	}
 	destinations := map[string]bool{}
 	for _, reference := range intent.Process.Secrets {
 		if reference.ItemID == "" || len(reference.ItemID) > 128 || reference.FieldID == "" || len(reference.FieldID) > 128 ||
@@ -150,6 +164,17 @@ func Validate(intent Intent) error {
 		destinations[reference.Environment] = true
 	}
 	return nil
+}
+
+func validCheckedFiles(files []CheckedFile) bool {
+	paths := make(map[string]bool, len(files))
+	for _, file := range files {
+		if !IsAbsolutePath(file.Path) || len(file.Path) > 4096 || paths[file.Path] || !contentDigest.MatchString(file.SHA256) {
+			return false
+		}
+		paths[file.Path] = true
+	}
+	return len(files) <= MaximumCheckedFiles
 }
 
 func validateTimingBinding(binding Binding, intent Intent) error {

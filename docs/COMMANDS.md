@@ -250,6 +250,24 @@ c6s protocol verify
 c6s protocol inspect
 ```
 
+### Checked files
+
+A process request records the SHA-256 of the program, of the interpreter its `#!` line names
+and of each script that the arguments name (RFC 0040). `request create` and `request inspect`
+list them as "Checked before it runs". `request execute` computes them again. If one differs,
+nothing runs, no value is used, and you need a new request:
+
+```text
+"/work/deploy.sh" isn't the file that was approved
+```
+
+An update of the program while the request waits has the same effect. Use `--cwd` when an
+argument is a relative path, because a different working directory means different files.
+A program that you may run but not read can't be used, such as `/usr/bin/sudo` on a Mac.
+Libraries, modules and programs that are started later are not checked, and neither is input
+data such as configuration or SQL. The system opens the program by its path right after the
+check, so this doesn't stop someone who already controls your account.
+
 `c6s item set --remote` reads the value only from stdin (UTF-8, at most 64 KiB),
 fetches the latest hosted revision, and publishes one encrypted next revision using
 existing session and trusted-device authorization. A label or field ID must match

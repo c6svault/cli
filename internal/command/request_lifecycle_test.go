@@ -325,6 +325,7 @@ func TestExecuteRequiresExactGrantReceiptsBeforeResolutionOrLaunch(t *testing.T)
 			intent.Process.Executable = executable
 			intent.Process.Arguments = []string{"-test.run=^TestExactGrantReceiptChildFixture$"}
 			intent.Process.Attachments = []actionintent.AttachmentReference{{ItemID: lifecycleItem, AttachmentID: lifecycleAttachment, Revision: 1, Environment: "C6S_SYNTHETIC_ATTACHMENT"}}
+			recordFiles(t, &intent)
 			request := remote.ActionRequest{ID: "req_synthetic", State: "approved", GrantState: "available", ExpiresAt: time.Now().Add(-time.Second)} // review deadline must not shorten legitimate grant
 			token := base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{7}, 32))
 			available := remote.OneTimeGrant{RequestID: request.ID, Token: &token, ExpiresAt: time.Now().Add(time.Minute)}
@@ -367,6 +368,7 @@ func TestExecuteRequiresExactGrantReceiptsBeforeResolutionOrLaunch(t *testing.T)
 
 func TestExecutionNeedsTheRequestKeyBeforeConsuming(t *testing.T) {
 	intent, vault := syntheticInput()
+	recordFiles(t, &intent)
 	session := actionintent.Intent{SchemaVersion: 5, Summary: "Codes", OTPSession: &actionintent.OTPSession{ItemID: lifecycleItem, FieldID: "fld_otp", Revision: 1}}
 	for name, tc := range map[string]struct {
 		intent  actionintent.Intent
@@ -390,6 +392,7 @@ func TestExecutionInjectsApprovedCodeAndForgetsTheKey(t *testing.T) {
 	intent, vault := syntheticInput()
 	intent.Process.Executable, intent.Process.Arguments = os.Args[0], []string{"-test.run=^TestShortInputProcessHelper$"}
 	intent.Process.Secrets[0].Use = "totp"
+	recordFiles(t, &intent)
 	request := remote.ActionRequest{ID: "req_synthetic", State: "approved", GrantState: "available"}
 	actions := &lifecycleActions{requests: []remote.ActionRequest{request}, intents: map[string]actionintent.Intent{request.ID: intent}}
 	var out, stderr bytes.Buffer
