@@ -108,6 +108,8 @@ func runActionRequestWithDefaults(args []string, stdout, stderr io.Writer, profi
 		writeAuthenticatedProfileError(stderr, err, requestJSONRequested(args))
 		return 1
 	}
+	session := newSessionRenewal(profiles, tokens, profile, string(credential))
+	actions, vault = renewingActions{actions, session}, renewingVault{vault, session}
 	rootContext, stop := processcontrol.NotifyContext(context.Background())
 	defer stop()
 	switch args[0] {

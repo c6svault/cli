@@ -239,6 +239,7 @@ func (r organizationRuntime) run(command organizationCommand, machine bool, stdo
 	}
 	defer clear(credential)
 	token := string(credential)
+	r.actions = renewingActions{r.actions, newSessionRenewal(r.profiles, r.tokens, profile, token)}
 	root, stop := processcontrol.NotifyContext(context.Background())
 	defer stop()
 	fail := func(err error) int {

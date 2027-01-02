@@ -192,6 +192,7 @@ func (r itemShareRuntime) run(args []string, stdout, stderr io.Writer) int {
 	}
 	defer clear(credential)
 	token := string(credential)
+	r.actions = renewingActions{r.actions, newSessionRenewal(r.profiles, r.tokens, profile, token)}
 	root, stop := processcontrol.NotifyContext(context.Background())
 	defer stop()
 	fail := func(err error) int {

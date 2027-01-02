@@ -252,6 +252,7 @@ func (r itemChangeRuntime) request(input itemChangeInput, wait, machine bool, st
 		return 1
 	}
 	token := string(credential)
+	r.actions = renewingActions{r.actions, newSessionRenewal(r.profiles, r.tokens, profile, token)}
 	root, stop := processcontrol.NotifyContext(context.Background())
 	defer stop()
 	ctx, cancel := context.WithTimeout(root, 30*time.Second)
