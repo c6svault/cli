@@ -513,8 +513,9 @@ func (s *VaultService) ItemAtRevision(ctx context.Context, profile account.Profi
 func (s *VaultService) ownerItems(ctx context.Context, profile account.Profile, accessToken string, itemIDs []string, revision uint64) ([]typedvault.Item, error) {
 	items, err := s.openItems(ctx, profile, accessToken, itemIDs, revision)
 	var undecrypted *ItemDecryptionError
-	if errors.As(err, &undecrypted) {
-		// After a conversion this CLI gets keys that open no values.
+	if errors.As(err, &undecrypted) || (err == nil && len(items) < len(distinctItemIDs(itemIDs))) {
+		// After a conversion this CLI gets keys that open no values. A missing item says
+		// nothing about the keys, so they are checked then too.
 		if connection, statusErr := s.Status(profile.ID); statusErr == nil {
 			if followed, followErr := s.followKeys(ctx, profile, accessToken, connection); followErr != nil {
 				return nil, followErr

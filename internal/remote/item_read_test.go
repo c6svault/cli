@@ -193,6 +193,22 @@ func TestNamedItemsFollowAConversion(t *testing.T) {
 	}
 }
 
+// A missing item must not hide that the vault has new keys, which open no values.
+func TestMissingItemStillFollowsAConversion(t *testing.T) {
+	service, h, profile, token, root := hybridFixture(t, true)
+	ctx := context.Background()
+	if items, err := service.Items(ctx, profile, token, absentItem); err != nil || len(items) != 0 {
+		t.Fatal(items, err)
+	}
+	if err := service.EnrolHybridKeys(ctx, profile, token, directDevice); err != nil {
+		t.Fatal(err)
+	}
+	h.convert(bytes.Repeat([]byte{9}, 32), root)
+	if items, err := service.Items(ctx, profile, token, absentItem); !errors.Is(err, ErrRootless) {
+		t.Fatal(items, err)
+	}
+}
+
 func TestItemAtRevisionOpensNoOtherRevision(t *testing.T) {
 	service, h, profile, token, _ := hybridFixture(t, true)
 	ctx := context.Background()
