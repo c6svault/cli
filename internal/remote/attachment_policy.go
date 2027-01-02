@@ -59,13 +59,16 @@ func (s *VaultService) PlanAttachmentPolicy(ctx context.Context, profile account
 	if head == nil || head.Revision != revision || head.State != "ready" {
 		return AttachmentPolicyPreparation{}, ErrRestoreConflict
 	}
+	if head.PlaintextLength == nil {
+		return AttachmentPolicyPreparation{}, ErrRootless
+	}
 	connection, err := s.Status(profile.ID)
 	if err != nil || !connection.Connected {
 		return AttachmentPolicyPreparation{}, ErrNotRegistered
 	}
 	result := AttachmentPolicyResult{AttachmentUploadResult: AttachmentUploadResult{
 		ID: attachment, ItemID: item, VaultID: connection.VaultID, Revision: revision,
-		State: "ready", PlaintextLength: head.PlaintextLength, AgentPolicy: policy}}
+		State: "ready", PlaintextLength: *head.PlaintextLength, AgentPolicy: policy}}
 	if head.AgentPolicy == policy {
 		return AttachmentPolicyPreparation{Result: result}, nil
 	}

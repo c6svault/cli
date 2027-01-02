@@ -29,7 +29,8 @@ approving device refuses `never_agent`. Use the attachment revision from `c6s at
 A CLI without the vault key can upload too, and the upload needs no approval. It seals
 the file for the owner's devices and cannot read it back. The first upload works after the
 owner has opened a current c6s app once, because that app gives the CLI the public key.
-Such a CLI reports no `agentPolicy` when it resumes a journal.
+Such a CLI reports no `agentPolicy` when it resumes a journal. In `attachment list --json` it
+leaves out `plaintextLength`, and `filename`, `mediaType` and `agentPolicy` are empty.
 
 ## Files in an organization's vault
 

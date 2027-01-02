@@ -120,4 +120,10 @@ func TestDirectUploadResumesWithoutTheRoot(t *testing.T) {
 	if err != nil || len(files) != 1 {
 		t.Fatal(files, err)
 	}
+	if printed, err := json.Marshal(files); err != nil || bytes.Contains(printed, []byte("plaintextLength")) {
+		t.Fatal("printed a size that this CLI cannot know", string(printed), err)
+	}
+	if _, err := service.PlanAttachmentPolicy(context.Background(), profile, token, uploadItemID, files[0].ID, files[0].Revision, "approved_injection"); !errors.Is(err, ErrRootless) {
+		t.Fatal(err)
+	}
 }

@@ -110,7 +110,7 @@ func TestOrganizationFiles(t *testing.T) {
 	if _, err := service.DownloadAttachment(ctx, profile, token, reference); err == nil {
 		t.Fatal("took another content")
 	}
-	if files, err := service.OrganizationAttachments(ctx, profile, token, sharedVault, sharedItem); err != nil || len(files) != 2 || files[0].Filename != "" {
+	if files, err := service.OrganizationAttachments(ctx, profile, token, sharedVault, sharedItem); err != nil || len(files) != 2 || files[0].Filename != "" || files[0].PlaintextLength != nil {
 		t.Fatal(files, err)
 	}
 	if err := service.DeleteOrganizationAttachment(ctx, profile, token, sharedVault, sharedItem, late.Attachment.ID); !errors.Is(err, ErrOrganizationFileMissing) {

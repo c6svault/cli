@@ -144,7 +144,7 @@ func readAttachmentMetadata(parent context.Context, item string, machineReadable
 		}
 		fmt.Fprintf(stdout, "%s  %s  revision %d  %s  %d bytes  %s\n",
 			attachment.ID, attachment.Filename, attachment.Revision, attachment.MediaType,
-			attachment.PlaintextLength, attachment.AgentPolicy)
+			*attachment.PlaintextLength, attachment.AgentPolicy)
 	}
 	return 0
 }

@@ -145,13 +145,14 @@ type PreparedAttachment struct {
 	CiphertextSHA256 string
 }
 
+// PlaintextLength is nil if this CLI can't read the details of the file. Zero is an empty file.
 type AttachmentMetadata struct {
 	ID               string `json:"id"`
 	ItemID           string `json:"itemId"`
 	Revision         uint64 `json:"revision"`
 	Filename         string `json:"filename"`
 	MediaType        string `json:"mediaType"`
-	PlaintextLength  int    `json:"plaintextLength"`
+	PlaintextLength  *int   `json:"plaintextLength,omitempty"`
 	AgentPolicy      string `json:"agentPolicy"`
 	State            string `json:"state"`
 	MetadataEnvelope string `json:"-"`
@@ -229,7 +230,7 @@ func (s *VaultService) attachments(ctx context.Context, profile account.Profile,
 				return nil, errors.New("open encrypted attachment metadata")
 			}
 			results = append(results, AttachmentMetadata{ID: value.ID, ItemID: itemID, Revision: value.Revision,
-				Filename: metadata.Filename, MediaType: metadata.MediaType, PlaintextLength: metadata.PlaintextLength,
+				Filename: metadata.Filename, MediaType: metadata.MediaType, PlaintextLength: &metadata.PlaintextLength,
 				AgentPolicy: metadata.AgentPolicy, State: value.State, MetadataEnvelope: value.MetadataEnvelope, CiphertextSHA256: value.CiphertextSHA256})
 		}
 		if page.NextCursor == nil {
