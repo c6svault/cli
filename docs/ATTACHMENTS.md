@@ -39,7 +39,8 @@ organization's item as `<organization-id>/<vault-id>/<item-id>`
 (RFC 0033).
 Such a file never changes, so its revision is always 1 and `attachment policy` doesn't
 apply: upload the file again with another policy and delete the old one. An item has at most
-100 files. `c6s item delete` deletes an item with its files.
+100 files. `c6s item delete` deletes an item with its files. `attachment list --json` always
+leaves out `plaintextLength` for these files.
 
 ## Interrupted uploads
 
