@@ -30,7 +30,8 @@ UTF-8, exact-value preservation, transformed/oversized output, policy/type/NUL/e
 errors, no-post/no-consume failure, execution revalidation, replay refusal and MCP
 diagnostic filtering. No real card or payment is a test fixture.
 
-Complete-history scanning also visits development branches. The public device-wrap
+CI scans the complete history of the checked change, each branch in its own pull request. A local
+`gitleaks git .` visits every branch that you have. The public device-wrap
 interoperability vector uses small fixed private scalars (1, 2, 3), not account
 credentials. Its `.gitleaksignore` entries are restricted to exact introduction
 commit, fixture path, rule and line fingerprints; new changes and other files

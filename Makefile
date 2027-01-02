@@ -3,7 +3,7 @@ TEST_FLAGS ?= -p 1 -parallel 1
 # These tests stop real processes within a fraction of a second, so nothing else runs beside them.
 TIMED = ./internal/command
 LIST = all=$$(go list ./...)
-OTHERS = $$(echo "$$all" | grep -v '/internal/command$$')
+OTHERS = $$(echo "$$all" | grep -vx 'github.com/c6svault/cli/internal/command')
 
 .PHONY: build check fuzz-smoke test test-race test-release test-release-source
 
