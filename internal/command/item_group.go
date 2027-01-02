@@ -22,6 +22,7 @@ const remoteGroupListUsage = "usage: c6s item list --remote [--vault <vault>] [-
 
 type remoteGroupingService interface {
 	ItemMetadata(context.Context, account.Profile, string, []string) ([]typedvault.ItemMetadata, error)
+	ItemAtRevision(context.Context, account.Profile, string, string, uint64) ([]typedvault.Item, error)
 	Status(string) (remote.VaultConnection, error)
 	PutForConnection(context.Context, account.Profile, string, typedvault.Item, remote.VaultConnection) error
 }
@@ -145,7 +146,7 @@ func runRemoteGroup(args []string, machine bool, stdin io.Reader, stdout, stderr
 	}
 	// The exact selected live revision is opened solely for encrypted resealing;
 	// never open other items or expose/examine field values for classification.
-	items, e := service.Items(ctx, profile, string(token), id)
+	items, e := groups.ItemAtRevision(ctx, profile, string(token), id, revision)
 	if e != nil || len(items) != 1 || items[0].ID != id || items[0].Revision != revision {
 		fmt.Fprintln(stderr, "exact current item revision unavailable; refresh metadata")
 		return 1

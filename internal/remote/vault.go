@@ -497,7 +497,21 @@ func (s *VaultService) Forget(profileID string) error {
 // Items opens the named items of the Personal vault with the vault root. An item that the
 // vault does not have is missing in the result.
 func (s *VaultService) Items(ctx context.Context, profile account.Profile, accessToken string, itemIDs ...string) ([]typedvault.Item, error) {
-	items, err := s.openItems(ctx, profile, accessToken, itemIDs)
+	return s.ownerItems(ctx, profile, accessToken, itemIDs, 0)
+}
+
+// ItemAtRevision is Items for one item, and opens it at this revision only. At any other one
+// it is missing in the result.
+func (s *VaultService) ItemAtRevision(ctx context.Context, profile account.Profile, accessToken, itemID string, revision uint64) ([]typedvault.Item, error) {
+	if revision == 0 {
+		return nil, ErrInvalidResponse
+	}
+	return s.ownerItems(ctx, profile, accessToken, []string{itemID}, revision)
+}
+
+// ownerItems opens the items at any revision when revision is 0.
+func (s *VaultService) ownerItems(ctx context.Context, profile account.Profile, accessToken string, itemIDs []string, revision uint64) ([]typedvault.Item, error) {
+	items, err := s.openItems(ctx, profile, accessToken, itemIDs, revision)
 	var undecrypted *ItemDecryptionError
 	if errors.As(err, &undecrypted) {
 		// After a conversion this CLI gets keys that open no values.
@@ -512,7 +526,7 @@ func (s *VaultService) Items(ctx context.Context, profile account.Profile, acces
 	return items, err
 }
 
-func (s *VaultService) openItems(ctx context.Context, profile account.Profile, accessToken string, itemIDs []string) ([]typedvault.Item, error) {
+func (s *VaultService) openItems(ctx context.Context, profile account.Profile, accessToken string, itemIDs []string, revision uint64) ([]typedvault.Item, error) {
 	connection, root, err := s.ownerConnection(profile, accessToken)
 	if err != nil {
 		return nil, err
@@ -523,6 +537,9 @@ func (s *VaultService) openItems(ctx context.Context, profile account.Profile, a
 	}
 	items := make([]typedvault.Item, 0, len(values))
 	for _, encrypted := range values {
+		if revision != 0 && encrypted.Revision != revision {
+			continue
+		}
 		item, err := openItem(root, profile, connection, encrypted)
 		if err != nil {
 			return nil, err

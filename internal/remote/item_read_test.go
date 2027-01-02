@@ -193,6 +193,30 @@ func TestNamedItemsFollowAConversion(t *testing.T) {
 	}
 }
 
+func TestItemAtRevisionOpensNoOtherRevision(t *testing.T) {
+	service, h, profile, token, _ := hybridFixture(t, true)
+	ctx := context.Background()
+	item := archiveBackupFixture().Items[0]
+	item.ID, item.Revision = firstItem, 1
+	if err := service.Put(ctx, profile, token, item); err != nil {
+		t.Fatal(err)
+	}
+	if items, err := service.ItemAtRevision(ctx, profile, token, firstItem, 1); err != nil || len(items) != 1 || items[0].ID != firstItem {
+		t.Fatal(items, err)
+	}
+	// Opening these values fails, so a read without an error did not try.
+	service.http = &itemReads{HTTPClient: h, change: func(item map[string]any) { item["secretEnvelope"] = "AAAA" }}
+	if items, err := service.ItemAtRevision(ctx, profile, token, firstItem, 1); err == nil {
+		t.Fatal("opened damaged values", items)
+	}
+	if items, err := service.ItemAtRevision(ctx, profile, token, firstItem, 2); err != nil || len(items) != 0 {
+		t.Fatal(items, err)
+	}
+	if _, err := service.ItemAtRevision(ctx, profile, token, firstItem, 0); err == nil {
+		t.Fatal("accepted no revision")
+	}
+}
+
 func TestReadEachStopsAtTheFirstError(t *testing.T) {
 	failure := errors.New("synthetic failure")
 	ids := []string{"1", "2", "3", "4", "5", "6", "7", "8", "9"}

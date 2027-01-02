@@ -241,6 +241,11 @@ func (r itemChangeRuntime) request(input itemChangeInput, wait, machine bool, st
 		fmt.Fprintln(stderr, r.settingsErr)
 		return 1
 	}
+	// Each changed item is read on its own, so the limit comes first.
+	if len(input.Changes) < 1 || len(input.Changes) > 8 {
+		fmt.Fprintln(stderr, "one request holds 1 to 8 item changes")
+		return 1
+	}
 	profile, credential, err := loadAuthenticatedProfile(r.profiles, r.tokens)
 	if err != nil {
 		writeAuthenticatedProfileError(stderr, err, machine)
@@ -392,9 +397,6 @@ func writeItemChangeResult(result itemChangeResult, machine bool, stdout, stderr
 func resolveItemChanges(input itemChangeInput, items []typedvault.ItemMetadata, now time.Time, random io.Reader) (actionintent.Intent, itemChangeResult, error) {
 	fail := func(format string, values ...any) (actionintent.Intent, itemChangeResult, error) {
 		return actionintent.Intent{}, itemChangeResult{}, fmt.Errorf(format, values...)
-	}
-	if len(input.Changes) < 1 || len(input.Changes) > 8 {
-		return fail("one request holds 1 to 8 item changes")
 	}
 	intent := actionintent.Intent{SchemaVersion: 6, ExecutionTTLSeconds: itemChangeDecisionTTL, ApprovalTTLSeconds: 1}
 	result := itemChangeResult{Items: []changedItemResult{}}

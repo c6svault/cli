@@ -36,8 +36,11 @@ func (s *groupFixture) ItemMetadata(_ context.Context, _ account.Profile, _ stri
 	}
 	return out, nil
 }
-func (s *groupFixture) Items(_ context.Context, _ account.Profile, _ string, itemIDs ...string) ([]typedvault.Item, error) {
-	s.opened = append(s.opened, itemIDs...)
+func (s *groupFixture) ItemAtRevision(_ context.Context, _ account.Profile, _ string, itemID string, revision uint64) ([]typedvault.Item, error) {
+	if len(s.selected) != 1 || s.selected[0].Revision != revision {
+		return nil, nil
+	}
+	s.opened = append(s.opened, itemID)
 	return s.selected, nil
 }
 func (s *groupFixture) Status(string) (remote.VaultConnection, error) {
