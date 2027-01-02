@@ -1,7 +1,10 @@
 name: CI
 
+# Only a change that can affect the program runs the builds and tests, see scripts/ci_changes.py.
+# A pull request needs linux, linux-package and macos. A skipped one counts as passed.
+
 on:
-  workflow_dispatch:
+  workflow_dispatch: # checks everything and saves new build caches
   push:
     branches: [main]
   pull_request:
@@ -10,13 +13,42 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Find out whether the change can affect the program
+        id: changes
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # A pull request is checked out as its merge into the base, which is the first parent.
+          BEFORE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: python3 -B scripts/ci_changes.py "$BEFORE"
+
+  # Always runs, for the secret scan. It asks for itself what changed, so that it never waits or gets skipped.
   linux:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,17 +59,42 @@ jobs:
         run: bash scripts/setup-ci-gitleaks.sh
 
       - name: Scan the complete history for secrets
-        run: gitleaks git --redact --no-banner .
+        run: gitleaks git --redact --no-banner --log-opts='--full-history HEAD' .
+
+      - name: Find out whether the change can affect the program
+        id: changes
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # A pull request is checked out as its merge into the base, which is the first parent.
+          BEFORE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: python3 -B scripts/ci_changes.py "$BEFORE"
+
+      - name: Test the CI scripts
+        run: python3 -B scripts/test_ci_changes.py
 
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        if: steps.changes.outputs.code != 'false'
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.changes.outputs.code != 'false'
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-linux-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
+          restore-keys: go-linux-
 
       - name: Check
-        run: make check
+        if: steps.changes.outputs.code != 'false'
+        run: make check TEST_FLAGS=-count=1
 
       - name: Race tests
-        run: make test-race
+        if: steps.changes.outputs.code != 'false'
+        run: make test-race TEST_FLAGS=-count=1
 
       - name: Check release and security scripts
+        if: steps.changes.outputs.code != 'false'
         run: |
           sh -n install.sh
           make test-release-source
@@ -45,6 +102,8 @@ jobs:
           python3 -B scripts/test_update_homebrew.py
 
   linux-package:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -58,6 +117,8 @@ jobs:
         run: python3 -B scripts/test-linux-release.py
 
   macos:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -67,8 +128,16 @@ jobs:
 
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
 
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/Library/Caches/go-build
+          key: go-macos-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
+          restore-keys: go-macos-
+
       - name: Test
-        run: make test
+        run: make test TEST_FLAGS=-count=1
 
       - name: Build and install an unsigned test package
         run: |

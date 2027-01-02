@@ -1,13 +1,22 @@
+# One test at a time, for a computer that does other work too. CI runs the packages side by side.
+TEST_FLAGS ?= -p 1 -parallel 1
+# These tests stop real processes within a fraction of a second, so nothing else runs beside them.
+TIMED = ./internal/command
+LIST = all=$$(go list ./...)
+OTHERS = $$(echo "$$all" | grep -vx 'github.com/c6svault/cli/internal/command')
+
 .PHONY: build check fuzz-smoke test test-race test-release test-release-source
 
 build:
 	go build -trimpath -o bin/c6s ./cmd/c6s
 
 test:
-	go test -p 1 -parallel 1 ./...
+	$(LIST) && go test $(TEST_FLAGS) $(OTHERS)
+	go test $(TEST_FLAGS) $(TIMED)
 
 test-race:
-	go test -race -p 1 -parallel 1 ./...
+	$(LIST) && go test -race $(TEST_FLAGS) $(OTHERS)
+	go test -race $(TEST_FLAGS) $(TIMED)
 
 test-release:
 	scripts/test-release-package.sh
@@ -17,7 +26,8 @@ test-release-source:
 
 check:
 	test -z "$$(gofmt -l .)"
-	go test -p 1 -parallel 1 ./...
+	$(LIST) && go test $(TEST_FLAGS) $(OTHERS)
+	go test $(TEST_FLAGS) $(TIMED)
 	go vet ./...
 	go build -trimpath -o /dev/null ./cmd/c6s
 
