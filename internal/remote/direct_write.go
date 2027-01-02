@@ -149,31 +149,27 @@ func (s *VaultService) ApplyChanges(ctx context.Context, profile account.Profile
 		return 0, ErrNoWriteKey
 	}
 	sealer := typedvault.ItemSealer{OrganizationID: profile.OrganizationID, VaultID: writer.sender.VaultID, MetadataKey: writer.metadataKey, Writer: writer.fields, Random: s.random}
-	url, err := endpoint(profile.Server, "/v1/vaults/"+writer.sender.VaultID+"/items")
+	changed := []string{}
+	for _, change := range changes {
+		if change.Op != "create" {
+			changed = append(changed, change.ItemID)
+		}
+	}
+	heads, err := s.encryptedItems(ctx, profile, token, writer.connection, changed, false)
 	if err != nil {
 		return 0, err
 	}
 	current := map[string]*typedvault.SealedItem{}
-	for _, change := range changes {
-		if change.Op == "create" {
-			continue
+	for _, head := range heads {
+		if head.MetadataEnvelope == nil || head.SecretEnvelope == nil {
+			return 0, ErrInvalidResponse
 		}
-		heads, err := s.allEncryptedItems(ctx, url, token, writer.connection.Generation)
-		if err != nil {
-			return 0, err
+		metadata, e1 := base64.RawURLEncoding.Strict().DecodeString(*head.MetadataEnvelope)
+		values, e2 := base64.RawURLEncoding.Strict().DecodeString(*head.SecretEnvelope)
+		if errors.Join(e1, e2) != nil {
+			return 0, ErrInvalidResponse
 		}
-		for _, head := range heads {
-			if head.Deleted || head.VaultID != writer.sender.VaultID || head.MetadataEnvelope == nil || head.SecretEnvelope == nil {
-				continue
-			}
-			metadata, e1 := base64.RawURLEncoding.Strict().DecodeString(*head.MetadataEnvelope)
-			values, e2 := base64.RawURLEncoding.Strict().DecodeString(*head.SecretEnvelope)
-			if errors.Join(e1, e2) != nil {
-				return 0, ErrInvalidResponse
-			}
-			current[head.ID] = &typedvault.SealedItem{Revision: head.Revision, MetadataEnvelope: metadata, Values: values}
-		}
-		break
+		current[head.ID] = &typedvault.SealedItem{Revision: head.Revision, MetadataEnvelope: metadata, Values: values}
 	}
 	// Seal everything first, so that a change that cannot be sealed leaves nothing half done.
 	sealed := make([]typedvault.SealedItem, len(changes))

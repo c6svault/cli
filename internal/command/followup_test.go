@@ -151,9 +151,12 @@ func (s *profileSyncFixture) Snapshot(ctx context.Context, p account.Profile, to
 	s.check(p, token)
 	return s.syncRemoteFixture.Snapshot(ctx, p, token)
 }
-func (s *profileSyncFixture) Items(ctx context.Context, p account.Profile, token string) ([]typedvault.Item, error) {
+func (s *profileSyncFixture) Items(ctx context.Context, p account.Profile, token string, _ ...string) ([]typedvault.Item, error) {
 	snapshot, err := s.Snapshot(ctx, p, token)
 	return snapshot.Items, err
+}
+func (s *profileSyncFixture) ItemMetadata(ctx context.Context, p account.Profile, token string, _ []string) ([]typedvault.ItemMetadata, error) {
+	return s.MetadataItems(ctx, p, token)
 }
 func (s *profileSyncFixture) MetadataItems(ctx context.Context, p account.Profile, token string) ([]typedvault.ItemMetadata, error) {
 	snapshot, err := s.Snapshot(ctx, p, token)

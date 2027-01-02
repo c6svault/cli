@@ -141,7 +141,7 @@ func (f *lifecycleActions) Consume(_ context.Context, _ account.Profile, _ strin
 
 type lifecycleVault struct{ attachmentVaultFixture }
 
-func (lifecycleVault) MetadataItems(context.Context, account.Profile, string) ([]typedvault.ItemMetadata, error) {
+func (lifecycleVault) ItemMetadata(context.Context, account.Profile, string, []string) ([]typedvault.ItemMetadata, error) {
 	return fieldFixture(lifecycleItem, "fld_synthetic", "concealed", "approved_injection", 1), nil
 }
 

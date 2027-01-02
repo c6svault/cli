@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"math"
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"time"
 
 	"github.com/c6svault/cli/internal/account"
@@ -139,19 +141,43 @@ func (s *VaultService) OrganizationVaults(ctx context.Context, profile account.P
 // organizationVaultName reads the title of the vault's name item (RFC 0028). One that can't
 // be read counts as no name, because every editor of the vault can write it.
 func (s *VaultService) organizationVaultName(ctx context.Context, access organizationAccess) (*string, error) {
+	item, err := s.organizationItem(ctx, access, access.vault.NameItemID(), true)
+	if err != nil || item == nil {
+		return nil, err
+	}
+	metadata, err := access.metadata(*item)
+	if err != nil || !actionintent.ValidVaultName(metadata.Title) {
+		return nil, nil
+	}
+	return &metadata.Title, nil
+}
+
+// organizationItem reads one live item, or nil when the vault does not have it.
+func (s *VaultService) organizationItem(ctx context.Context, access organizationAccess, itemID string, metadataOnly bool) (*organizationItemWire, error) {
 	var item organizationItemWire
-	err := s.organizationCall(ctx, access.profile, access.token, http.MethodGet, organizationVaultPath(access.vault)+"/items/"+access.vault.NameItemID(), nil, nil, &item)
-	if errors.Is(err, ErrOrganizationVaultMissing) || (err == nil && item.Deleted) {
+	err := s.organizationRead(ctx, access, "/items/"+itemID, nil, metadataOnly, &item)
+	if errors.Is(err, ErrOrganizationVaultMissing) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	metadata, err := access.metadata(item)
-	if err != nil || item.ID != access.vault.NameItemID() || !actionintent.ValidVaultName(metadata.Title) {
+	if item.ID != itemID || item.Revision == 0 || item.Revision > math.MaxInt64 {
+		return nil, ErrInvalidResponse
+	}
+	if item.Deleted {
 		return nil, nil
 	}
-	return &metadata.Title, nil
+	return &item, nil
+}
+
+// namedOrganizationItems reads the named live items. The one that holds the vault's name
+// counts as missing.
+func (s *VaultService) namedOrganizationItems(ctx context.Context, access organizationAccess, itemIDs []string, metadataOnly bool) ([]organizationItemWire, error) {
+	itemIDs = slices.DeleteFunc(distinctItemIDs(itemIDs), func(id string) bool { return id == access.vault.NameItemID() })
+	return readEach(ctx, itemIDs, func(ctx context.Context, id string) (*organizationItemWire, error) {
+		return s.organizationItem(ctx, access, id, metadataOnly)
+	})
 }
 
 // openOrganizationVault reads a vault's state and opens this CLI's keys for it. With
@@ -256,23 +282,39 @@ func (s *VaultService) openOrganizationVault(ctx context.Context, profile accoun
 
 // sealed decodes a live item without opening it.
 func (a organizationAccess) sealed(item organizationItemWire) (typedvault.SealedItem, error) {
-	if item.MetadataEnvelope == nil || item.SecretEnvelope == nil || item.Epoch == nil {
+	sealed, err := a.sealedMetadata(item)
+	if err != nil {
+		return typedvault.SealedItem{}, err
+	}
+	if item.SecretEnvelope == nil {
 		return typedvault.SealedItem{}, ErrInvalidResponse
 	}
-	metadata, e1 := decode(*item.MetadataEnvelope)
-	values, e2 := decode(*item.SecretEnvelope)
-	if errors.Join(e1, e2) != nil || cryptobox.ValidateEnvelopeShape(metadata, cryptobox.ClassificationMetadata) != nil || !secretfields.IsValues(values) || !validSecretShape(values) {
+	values, err := decode(*item.SecretEnvelope)
+	if err != nil || !secretfields.IsValues(values) || !validSecretShape(values) {
+		return typedvault.SealedItem{}, ErrInvalidResponse
+	}
+	sealed.Values = values
+	return sealed, nil
+}
+
+// sealedMetadata is sealed without the values, which the answer may leave out.
+func (a organizationAccess) sealedMetadata(item organizationItemWire) (typedvault.SealedItem, error) {
+	if item.MetadataEnvelope == nil || item.Epoch == nil {
+		return typedvault.SealedItem{}, ErrInvalidResponse
+	}
+	metadata, err := decode(*item.MetadataEnvelope)
+	if err != nil || cryptobox.ValidateEnvelopeShape(metadata, cryptobox.ClassificationMetadata) != nil {
 		return typedvault.SealedItem{}, ErrInvalidResponse
 	}
 	key, found := a.keys[*item.Epoch]
 	if !found {
 		return typedvault.SealedItem{}, ErrNoOrganizationKey
 	}
-	return typedvault.SealedItem{Revision: item.Revision, MetadataEnvelope: metadata, Values: values, MetadataKey: key.MetadataKey}, nil
+	return typedvault.SealedItem{Revision: item.Revision, MetadataEnvelope: metadata, MetadataKey: key.MetadataKey}, nil
 }
 
 func (a organizationAccess) metadata(item organizationItemWire) (typedvault.ItemMetadata, error) {
-	sealed, err := a.sealed(item)
+	sealed, err := a.sealedMetadata(item)
 	if err != nil {
 		return typedvault.ItemMetadata{}, err
 	}
@@ -283,7 +325,8 @@ func (a organizationAccess) metadata(item organizationItemWire) (typedvault.Item
 	return metadata, nil
 }
 
-// organizationItems lists the live items, without the one that holds the vault's name.
+// organizationItems lists the live items without their values, and without the one that
+// holds the vault's name.
 func (s *VaultService) organizationItems(ctx context.Context, access organizationAccess) (map[string]organizationItemWire, error) {
 	items := map[string]organizationItemWire{}
 	cursors, size, cursor := map[string]bool{}, 0, ""
@@ -296,7 +339,7 @@ func (s *VaultService) organizationItems(ctx context.Context, access organizatio
 			Items      []organizationItemWire `json:"items"`
 			NextCursor *string                `json:"nextCursor"`
 		}
-		if err := s.organizationCall(ctx, access.profile, access.token, http.MethodGet, organizationVaultPath(access.vault)+"/items", query, nil, &page); err != nil {
+		if err := s.organizationRead(ctx, access, "/items", query, true, &page); err != nil {
 			return nil, err
 		}
 		for _, item := range page.Items {
@@ -343,9 +386,26 @@ func (s *VaultService) OrganizationItems(ctx context.Context, profile account.Pr
 	if err != nil {
 		return nil, err
 	}
+	return access.allMetadata(slices.Collect(maps.Values(items)))
+}
+
+// OrganizationItemMetadata is ItemMetadata for a vault of an organization.
+func (s *VaultService) OrganizationItemMetadata(ctx context.Context, profile account.Profile, token string, vault actionintent.VaultReference, itemIDs []string) ([]typedvault.ItemMetadata, error) {
+	access, err := s.openOrganizationVault(ctx, profile, token, vault)
+	if err != nil {
+		return nil, err
+	}
+	items, err := s.namedOrganizationItems(ctx, access, itemIDs, true)
+	if err != nil {
+		return nil, err
+	}
+	return access.allMetadata(items)
+}
+
+func (a organizationAccess) allMetadata(items []organizationItemWire) ([]typedvault.ItemMetadata, error) {
 	out := make([]typedvault.ItemMetadata, 0, len(items))
 	for _, item := range items {
-		metadata, err := access.metadata(item)
+		metadata, err := a.metadata(item)
 		if err != nil {
 			return nil, err
 		}
@@ -374,13 +434,18 @@ func (s *VaultService) ApplyOrganizationChanges(ctx context.Context, profile acc
 		return refuse(0, err)
 	}
 	current := map[string]organizationItemWire{}
+	changed := []string{}
 	for _, change := range changes {
 		if change.Op != "create" {
-			if current, err = s.organizationItems(ctx, access); err != nil {
-				return refuse(0, err)
-			}
-			break
+			changed = append(changed, change.ItemID)
 		}
+	}
+	heads, err := s.namedOrganizationItems(ctx, access, changed, false)
+	if err != nil {
+		return refuse(0, err)
+	}
+	for _, head := range heads {
+		current[head.ID] = head
 	}
 	key := access.keys[access.state.Epoch]
 	sealer := typedvault.ItemSealer{OrganizationID: vault.OrganizationID, VaultID: vault.VaultID, MetadataKey: key.MetadataKey, Writer: key.Writer, Random: s.random}
@@ -458,8 +523,21 @@ func (s *VaultService) useOrganizationEpoch(access organizationAccess) error {
 	return nil
 }
 
+// organizationRead reads from a vault that is already open.
+func (s *VaultService) organizationRead(ctx context.Context, access organizationAccess, path string, query url.Values, metadataOnly bool, target any) error {
+	header := http.Header{}
+	if metadataOnly {
+		header.Set(itemViewHeader, metadataView)
+	}
+	return s.organizationSend(ctx, access.profile, access.token, http.MethodGet, organizationVaultPath(access.vault)+path, query, header, nil, target)
+}
+
 // organizationCall sends one request to the routes of RFC 0032. A nil target expects no content.
 func (s *VaultService) organizationCall(ctx context.Context, profile account.Profile, token, method, path string, query url.Values, body, target any) error {
+	return s.organizationSend(ctx, profile, token, method, path, query, nil, body, target)
+}
+
+func (s *VaultService) organizationSend(ctx context.Context, profile account.Profile, token, method, path string, query url.Values, header http.Header, body, target any) error {
 	address, err := endpoint(profile.Server, path)
 	if err != nil {
 		return err
@@ -476,6 +554,7 @@ func (s *VaultService) organizationCall(ctx context.Context, profile account.Pro
 		return ErrRemoteRejected
 	}
 	setActionHeaders(request, token)
+	maps.Copy(request.Header, header)
 	request.Header.Set("Content-Type", contentType)
 	if body == nil {
 		request.Header.Del("Content-Type")

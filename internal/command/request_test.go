@@ -81,10 +81,10 @@ func releaseFixture(intent actionintent.Intent, value string) remote.ReleasedRes
 // attachmentVaultFixture serves metadata and ciphertext, as the real vault does.
 type attachmentVaultFixture struct{}
 
-func (attachmentVaultFixture) MetadataItems(context.Context, account.Profile, string) ([]typedvault.ItemMetadata, error) {
+func (attachmentVaultFixture) ItemMetadata(context.Context, account.Profile, string, []string) ([]typedvault.ItemMetadata, error) {
 	return nil, errors.New("unexpected synthetic metadata lookup")
 }
-func (attachmentVaultFixture) OrganizationItems(context.Context, account.Profile, string, actionintent.VaultReference) ([]typedvault.ItemMetadata, error) {
+func (attachmentVaultFixture) OrganizationItemMetadata(context.Context, account.Profile, string, actionintent.VaultReference, []string) ([]typedvault.ItemMetadata, error) {
 	return nil, remote.ErrNoOrganizationKey
 }
 func (v attachmentVaultFixture) Status(string) (remote.VaultConnection, error) {

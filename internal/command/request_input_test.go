@@ -25,7 +25,7 @@ type inputVaultFixture struct {
 	reads *int
 }
 
-func (v inputVaultFixture) MetadataItems(context.Context, account.Profile, string) ([]typedvault.ItemMetadata, error) {
+func (v inputVaultFixture) ItemMetadata(context.Context, account.Profile, string, []string) ([]typedvault.ItemMetadata, error) {
 	*v.reads++
 	return v.items, nil
 }

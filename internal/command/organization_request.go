@@ -315,10 +315,8 @@ func (r organizationRuntime) request(ctx context.Context, command organizationCo
 	if !connection.Connected {
 		return fail(remote.ErrNotRegistered)
 	}
-	// Reading the items can move this CLI to the keys of a converted vault, which the
-	// request must use.
-	items, err := r.vault.MetadataItems(ctx, profile, token)
-	if err != nil {
+	// This can move the CLI to the keys of a converted vault, which the request must use.
+	if _, err = r.vault.ItemMetadata(ctx, profile, token, nil); err != nil {
 		return fail(err)
 	}
 	if connection, err = r.vault.Status(profile.ID); err != nil {
@@ -334,8 +332,11 @@ func (r organizationRuntime) request(ctx context.Context, command organizationCo
 		if *action.Vault == *action.Target {
 			return fail(&requestFailure{"--from and --to must be different vaults"})
 		}
-		if *action.Vault != personal {
-			items, err = r.vault.OrganizationItems(ctx, profile, token, *action.Vault)
+		var items []typedvault.ItemMetadata
+		if *action.Vault == personal {
+			items, err = r.vault.ItemMetadata(ctx, profile, token, []string{*action.ItemID})
+		} else {
+			items, err = r.vault.OrganizationItemMetadata(ctx, profile, token, *action.Vault, []string{*action.ItemID})
 		}
 		// Without a key of that vault, only the iPhone can check the item.
 		if !errors.Is(err, remote.ErrNoOrganizationKey) {

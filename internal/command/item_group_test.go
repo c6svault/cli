@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -19,15 +20,27 @@ type groupFixture struct {
 	remoteEditService
 	summaries []typedvault.GroupSummary
 	selected  []typedvault.Item
-	refs      []remote.RequestItemReference
+	opened    []string
 	writes    int
 }
 
 func (s *groupFixture) GroupingSummaries(context.Context, account.Profile, string) ([]typedvault.GroupSummary, error) {
 	return s.summaries, nil
 }
-func (s *groupFixture) RequestItems(_ context.Context, _ account.Profile, _ string, refs []remote.RequestItemReference) ([]typedvault.Item, error) {
-	s.refs = refs
+func (s *groupFixture) ItemMetadata(_ context.Context, _ account.Profile, _ string, itemIDs []string) ([]typedvault.ItemMetadata, error) {
+	var out []typedvault.ItemMetadata
+	for _, summary := range s.summaries {
+		if slices.Contains(itemIDs, summary.ID) {
+			out = append(out, typedvault.ItemMetadata{Summary: typedvault.Summary{ID: summary.ID, Revision: summary.Revision}, GroupState: summary.GroupState})
+		}
+	}
+	return out, nil
+}
+func (s *groupFixture) ItemAtRevision(_ context.Context, _ account.Profile, _ string, itemID string, revision uint64) ([]typedvault.Item, error) {
+	if len(s.selected) != 1 || s.selected[0].Revision != revision {
+		return nil, nil
+	}
+	s.opened = append(s.opened, itemID)
 	return s.selected, nil
 }
 func (s *groupFixture) Status(string) (remote.VaultConnection, error) {
@@ -65,7 +78,7 @@ func TestRemoteGroupingExactMetadataAndWrite(t *testing.T) {
 	if json.Unmarshal(out.Bytes(), &rows) != nil || len(rows) != 1 || rows[0].ID != id || s.reads != 0 || strings.Contains(out.String(), "context") {
 		t.Fatal("not metadata-only filter")
 	}
-	if run([]string{"group", id, "--remote", "--expected-revision", "7", "--name-stdin", "--json"}, "Build services\n") != 0 || s.writes != 1 || len(s.refs) != 1 || s.refs[0].ItemID != id || s.refs[0].Revision != 7 || s.reads != 0 {
+	if run([]string{"group", id, "--remote", "--expected-revision", "7", "--name-stdin", "--json"}, "Build services\n") != 0 || s.writes != 1 || !slices.Equal(s.opened, []string{id}) {
 		t.Fatal("exact scoped mutation")
 	}
 	if len(s.puts) != 1 || s.puts[0].Revision != 8 || s.puts[0].Fields()[1].Role != typedvault.ItemGroupRole || strings.Contains(out.String()+diag.String(), "Build services") || strings.Contains(out.String()+diag.String(), "synthetic-value") {

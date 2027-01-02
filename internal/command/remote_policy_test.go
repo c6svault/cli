@@ -37,9 +37,12 @@ type remotePolicyService struct {
 	err           error
 }
 
-func (s *remotePolicyService) Items(context.Context, account.Profile, string) ([]typedvault.Item, error) {
+func (s *remotePolicyService) Items(context.Context, account.Profile, string, ...string) ([]typedvault.Item, error) {
 	s.fullReads++
 	return s.items, nil
+}
+func (s *remotePolicyService) ItemMetadata(ctx context.Context, profile account.Profile, token string, _ []string) ([]typedvault.ItemMetadata, error) {
+	return s.MetadataItems(ctx, profile, token)
 }
 func (s *remotePolicyService) MetadataItems(context.Context, account.Profile, string) ([]typedvault.ItemMetadata, error) {
 	s.metadataReads++

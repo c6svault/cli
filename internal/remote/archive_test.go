@@ -116,6 +116,13 @@ func (h *archiveHTTP) Do(r *http.Request) (*http.Response, error) {
 		})
 		return respond(encryptedItemPage{Items: values})
 	}
+	if r.Method == http.MethodGet && len(parts) == 5 {
+		item, found := h.items[parts[4]]
+		if !found {
+			return &http.Response{StatusCode: 404, Body: io.NopCloser(strings.NewReader(`{"code":"not_found"}`)), Header: http.Header{}}, nil
+		}
+		return respond(item)
+	}
 	if r.Method == http.MethodGet && len(parts) == 6 {
 		values := []encryptedAttachment{}
 		for _, a := range h.files {

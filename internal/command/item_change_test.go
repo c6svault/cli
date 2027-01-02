@@ -183,6 +183,18 @@ func TestItemChangeStopsBeforeAsking(t *testing.T) {
 	}
 }
 
+func TestItemChangeLimitComesBeforeReading(t *testing.T) {
+	change := `{"itemId":"` + lifecycleItem + `","title":"x"}`
+	for _, changes := range []string{"", change + strings.Repeat(","+change, 8)} {
+		runtime, _ := itemChangeFixture(t, "approved", true)
+		var out, stderr bytes.Buffer
+		code, _ := runtime.runItemChange([]string{"change", "--remote", "--input-stdin"}, strings.NewReader(`{"changes":[`+changes+`]}`), &out, &stderr)
+		if reads := *runtime.vault.(rootlessVault).reads; code == 0 || reads != 0 || !strings.Contains(stderr.String(), "1 to 8") {
+			t.Fatal(code, reads, stderr.String())
+		}
+	}
+}
+
 func TestItemChangeOutcomes(t *testing.T) {
 	runtime, actions := itemChangeFixture(t, "rejected", true)
 	var out, stderr bytes.Buffer

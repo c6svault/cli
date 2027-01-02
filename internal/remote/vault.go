@@ -23,7 +23,6 @@ import (
 	"github.com/c6svault/cli/internal/account"
 	"github.com/c6svault/cli/internal/actionintent"
 	"github.com/c6svault/cli/internal/attachmentcrypto"
-	"github.com/c6svault/cli/internal/cryptobox"
 	"github.com/c6svault/cli/internal/deviceidentity"
 	"github.com/c6svault/cli/internal/endpointpolicy"
 	"github.com/c6svault/cli/internal/sealedresult"
@@ -495,11 +494,28 @@ func (s *VaultService) Forget(profileID string) error {
 	return errors.Join(failures...)
 }
 
-func (s *VaultService) Items(ctx context.Context, profile account.Profile, accessToken string) ([]typedvault.Item, error) {
-	snapshot, err := s.Snapshot(ctx, profile, accessToken)
+// Items opens the named items of the Personal vault with the vault root. An item that the
+// vault does not have is missing in the result.
+func (s *VaultService) Items(ctx context.Context, profile account.Profile, accessToken string, itemIDs ...string) ([]typedvault.Item, error) {
+	return s.ownerItems(ctx, profile, accessToken, itemIDs, 0)
+}
+
+// ItemAtRevision is Items for one item, and opens it at this revision only. At any other one
+// it is missing in the result.
+func (s *VaultService) ItemAtRevision(ctx context.Context, profile account.Profile, accessToken, itemID string, revision uint64) ([]typedvault.Item, error) {
+	if revision == 0 {
+		return nil, ErrInvalidResponse
+	}
+	return s.ownerItems(ctx, profile, accessToken, []string{itemID}, revision)
+}
+
+// ownerItems opens the items at any revision when revision is 0.
+func (s *VaultService) ownerItems(ctx context.Context, profile account.Profile, accessToken string, itemIDs []string, revision uint64) ([]typedvault.Item, error) {
+	items, err := s.openItems(ctx, profile, accessToken, itemIDs, revision)
 	var undecrypted *ItemDecryptionError
-	if errors.As(err, &undecrypted) {
-		// After a conversion this CLI gets keys that open no values.
+	if errors.As(err, &undecrypted) || (err == nil && len(items) < len(distinctItemIDs(itemIDs))) {
+		// After a conversion this CLI gets keys that open no values. A missing item says
+		// nothing about the keys, so they are checked then too.
 		if connection, statusErr := s.Status(profile.ID); statusErr == nil {
 			if followed, followErr := s.followKeys(ctx, profile, accessToken, connection); followErr != nil {
 				return nil, followErr
@@ -508,128 +524,70 @@ func (s *VaultService) Items(ctx context.Context, profile account.Profile, acces
 			}
 		}
 	}
-	return snapshot.Items, err
+	return items, err
 }
 
-// RequestItemReference is an exact item revision selected by an ordinary
-// action request. It carries no values or broader vault access permission.
-type RequestItemReference struct {
-	ItemID   string
-	Revision uint64
-}
-
-// RequestItems uses the existing encrypted page list (there is no individual
-// item-read endpoint), validates its full public shape, and opens only exact
-// selected current live revisions. It is a legacy rootful data-minimization
-// boundary, not cryptographic rootless authorization or a field-level cipher.
-func (s *VaultService) RequestItems(ctx context.Context, profile account.Profile, accessToken string, references []RequestItemReference) ([]typedvault.Item, error) {
-	if len(references) == 0 {
-		return []typedvault.Item{}, nil
-	}
-	if len(references) > 32 {
-		return nil, ErrInvalidResponse
-	}
-	wanted := make(map[RequestItemReference]struct{}, len(references))
-	for _, reference := range references {
-		// Match the existing action-intent limits. The reference is never
-		// interpolated into a URL; only exact validated list IDs can match.
-		if reference.ItemID == "" || len(reference.ItemID) > 128 || reference.Revision == 0 {
-			return nil, ErrInvalidResponse
-		}
-		wanted[reference] = struct{}{}
-	}
-	if err := validateInputs(profile, accessToken, s.now()); err != nil {
-		return nil, err
-	}
-	connection, err := s.Status(profile.ID)
+func (s *VaultService) openItems(ctx context.Context, profile account.Profile, accessToken string, itemIDs []string, revision uint64) ([]typedvault.Item, error) {
+	connection, root, err := s.ownerConnection(profile, accessToken)
 	if err != nil {
 		return nil, err
 	}
-	if !connection.Connected {
-		return nil, ErrNotRegistered
-	}
-	endpointValue, err := endpoint(profile.Server, "/v1/vaults/"+connection.VaultID+"/items")
+	values, err := s.encryptedItems(ctx, profile, accessToken, connection, itemIDs, false)
 	if err != nil {
 		return nil, err
 	}
-	values, err := s.allEncryptedItems(ctx, endpointValue, accessToken, connection.Generation)
-	if err != nil {
-		return nil, err
-	}
-	type selectedHead struct {
-		reference        RequestItemReference
-		metadata, secret []byte
-	}
-	selected := make([]selectedHead, 0, len(wanted))
-	// The existing VaultItem contract carries signed-Int64 revisions and
-	// at most 64 KiB per opaque base64url envelope.
-	const maxEnvelopeBytes = 64 << 10
-	const maxEnvelopeTextBytes = (maxEnvelopeBytes*4 + 2) / 3
+	items := make([]typedvault.Item, 0, len(values))
 	for _, encrypted := range values {
-		if encrypted.VaultID != connection.VaultID || encrypted.Revision == 0 || encrypted.Revision > math.MaxInt64 {
-			return nil, ErrInvalidResponse
-		}
-		if encrypted.Deleted {
-			if !validIdentifier(encrypted.ID, "itm_") || encrypted.Revision < 2 || encrypted.MetadataEnvelope != nil || encrypted.SecretEnvelope != nil {
-				return nil, ErrInvalidResponse
-			}
+		if revision != 0 && encrypted.Revision != revision {
 			continue
 		}
-		if encrypted.MetadataEnvelope == nil || encrypted.SecretEnvelope == nil ||
-			len(*encrypted.MetadataEnvelope) > maxEnvelopeTextBytes || len(*encrypted.SecretEnvelope) > maxEnvelopeTextBytes ||
-			strings.ContainsAny(*encrypted.MetadataEnvelope, "\r\n") || strings.ContainsAny(*encrypted.SecretEnvelope, "\r\n") {
-			return nil, ErrInvalidResponse
-		}
-		metadata, e1 := base64.RawURLEncoding.Strict().DecodeString(*encrypted.MetadataEnvelope)
-		secret, e2 := base64.RawURLEncoding.Strict().DecodeString(*encrypted.SecretEnvelope)
-		if errors.Join(e1, e2) != nil || len(metadata) > maxEnvelopeBytes || len(secret) > maxEnvelopeBytes {
-			return nil, ErrInvalidResponse
-		}
-		// Validate public framing for every live head, but never authenticate or
-		// decrypt an unrelated or stale revision merely to prepare a request.
-		if cryptobox.ValidateEnvelopeShape(metadata, cryptobox.ClassificationMetadata) != nil || !validSecretShape(secret) {
-			return nil, &ItemDecryptionError{ItemID: encrypted.ID, Revision: encrypted.Revision}
-		}
-		reference := RequestItemReference{ItemID: encrypted.ID, Revision: encrypted.Revision}
-		if _, ok := wanted[reference]; ok {
-			selected = append(selected, selectedHead{reference, metadata, secret})
-		}
-	}
-	items := make([]typedvault.Item, 0, len(selected))
-	if len(selected) == 0 {
-		return items, nil
-	}
-	root, err := s.ownerRoot(profile.ID)
-	if err != nil {
-		return nil, err
-	}
-	for _, head := range selected {
-		item, err := typedvault.Open(root, profile.OrganizationID, connection.VaultID, head.reference.ItemID, head.reference.Revision, head.metadata, head.secret)
+		item, err := openItem(root, profile, connection, encrypted)
 		if err != nil {
-			if !errors.Is(err, typedvault.ErrAuthenticationFailed) {
-				return nil, &ItemDocumentError{ItemID: head.reference.ItemID, Revision: head.reference.Revision}
-			}
-			return nil, &ItemDecryptionError{ItemID: head.reference.ItemID, Revision: head.reference.Revision}
+			return nil, err
 		}
 		items = append(items, item)
 	}
-	// Missing/deleted/revised references remain absent; the existing input
-	// resolver produces its precise item/field/policy/value diagnostics.
 	return items, nil
 }
 
-func (s *VaultService) Snapshot(ctx context.Context, profile account.Profile, accessToken string) (VaultSnapshot, error) {
+// ownerConnection returns the Personal vault and its root, which most CLIs do not hold.
+func (s *VaultService) ownerConnection(profile account.Profile, accessToken string) (VaultConnection, []byte, error) {
 	if err := validateInputs(profile, accessToken, s.now()); err != nil {
-		return VaultSnapshot{}, err
+		return VaultConnection{}, nil, err
 	}
 	connection, err := s.Status(profile.ID)
 	if err != nil {
-		return VaultSnapshot{}, err
+		return VaultConnection{}, nil, err
 	}
 	if !connection.Connected {
-		return VaultSnapshot{}, ErrNotRegistered
+		return VaultConnection{}, nil, ErrNotRegistered
 	}
 	root, err := s.ownerRoot(profile.ID)
+	return connection, root, err
+}
+
+// openItem opens a live item with the vault root.
+func openItem(root []byte, profile account.Profile, connection VaultConnection, encrypted encryptedItem) (typedvault.Item, error) {
+	if encrypted.VaultID != connection.VaultID || encrypted.MetadataEnvelope == nil || encrypted.SecretEnvelope == nil || encrypted.Revision == 0 {
+		return typedvault.Item{}, ErrInvalidResponse
+	}
+	metadata, e1 := base64.RawURLEncoding.DecodeString(*encrypted.MetadataEnvelope)
+	secret, e2 := base64.RawURLEncoding.DecodeString(*encrypted.SecretEnvelope)
+	if errors.Join(e1, e2) != nil {
+		return typedvault.Item{}, ErrInvalidResponse
+	}
+	item, err := typedvault.Open(root, profile.OrganizationID, connection.VaultID, encrypted.ID, encrypted.Revision, metadata, secret)
+	if err != nil {
+		if !errors.Is(err, typedvault.ErrAuthenticationFailed) {
+			return typedvault.Item{}, &ItemDocumentError{ItemID: encrypted.ID, Revision: encrypted.Revision}
+		}
+		return typedvault.Item{}, &ItemDecryptionError{ItemID: encrypted.ID, Revision: encrypted.Revision}
+	}
+	return item, nil
+}
+
+func (s *VaultService) Snapshot(ctx context.Context, profile account.Profile, accessToken string) (VaultSnapshot, error) {
+	connection, root, err := s.ownerConnection(profile, accessToken)
 	if err != nil {
 		return VaultSnapshot{}, err
 	}
@@ -637,7 +595,7 @@ func (s *VaultService) Snapshot(ctx context.Context, profile account.Profile, ac
 	if err != nil {
 		return VaultSnapshot{}, err
 	}
-	values, err := s.allEncryptedItems(ctx, endpointValue, accessToken, connection.Generation)
+	values, err := s.allEncryptedItems(ctx, endpointValue, accessToken, connection.Generation, false)
 	if err != nil {
 		return VaultSnapshot{}, err
 	}
@@ -655,20 +613,9 @@ func (s *VaultService) Snapshot(ctx context.Context, profile account.Profile, ac
 			tombstones = append(tombstones, VaultTombstone{ID: encrypted.ID, Revision: encrypted.Revision})
 			continue
 		}
-		if encrypted.VaultID != connection.VaultID || encrypted.MetadataEnvelope == nil || encrypted.SecretEnvelope == nil || encrypted.Revision == 0 {
-			return VaultSnapshot{}, ErrInvalidResponse
-		}
-		metadata, e1 := base64.RawURLEncoding.DecodeString(*encrypted.MetadataEnvelope)
-		secret, e2 := base64.RawURLEncoding.DecodeString(*encrypted.SecretEnvelope)
-		if errors.Join(e1, e2) != nil {
-			return VaultSnapshot{}, ErrInvalidResponse
-		}
-		item, err := typedvault.Open(root, profile.OrganizationID, connection.VaultID, encrypted.ID, encrypted.Revision, metadata, secret)
+		item, err := openItem(root, profile, connection, encrypted)
 		if err != nil {
-			if !errors.Is(err, typedvault.ErrAuthenticationFailed) {
-				return VaultSnapshot{}, &ItemDocumentError{ItemID: encrypted.ID, Revision: encrypted.Revision}
-			}
-			return VaultSnapshot{}, &ItemDecryptionError{ItemID: encrypted.ID, Revision: encrypted.Revision}
+			return VaultSnapshot{}, err
 		}
 		items = append(items, item)
 	}
@@ -679,7 +626,7 @@ func (s *VaultService) Snapshot(ctx context.Context, profile account.Profile, ac
 	return VaultSnapshot{Connection: connection, Items: items, Tombstones: tombstones}, nil
 }
 
-func (s *VaultService) allEncryptedItems(ctx context.Context, url, token string, generation int) ([]encryptedItem, error) {
+func (s *VaultService) allEncryptedItems(ctx context.Context, url, token string, generation int, metadataOnly bool) ([]encryptedItem, error) {
 	var values []encryptedItem
 	cursor := ""
 	seenCursors, seenIDs := map[string]bool{}, map[string]bool{}
@@ -687,7 +634,12 @@ func (s *VaultService) allEncryptedItems(ctx context.Context, url, token string,
 	for pageNumber := 0; pageNumber < 100; pageNumber++ {
 		request, _ := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 		query := request.URL.Query()
-		query.Set("page_size", "100")
+		if metadataOnly {
+			// Without a page size, a server that leaves the values out sends larger pages.
+			request.Header.Set(itemViewHeader, metadataView)
+		} else {
+			query.Set("page_size", "100")
+		}
 		if cursor != "" {
 			query.Set("cursor", cursor)
 		}
@@ -699,7 +651,7 @@ func (s *VaultService) allEncryptedItems(ctx context.Context, url, token string,
 		if err := s.sendJSON(request, &page); err != nil {
 			return nil, err
 		}
-		if len(page.Items) > 100 {
+		if len(page.Items) > maximumItemPage {
 			return nil, ErrInvalidResponse
 		}
 		for _, value := range page.Items {

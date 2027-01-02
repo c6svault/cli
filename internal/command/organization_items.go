@@ -18,6 +18,7 @@ const vaultOptionMessage = "a vault is <organization-id>/<vault-id>, as `c6s org
 type organizationItemService interface {
 	Status(string) (remote.VaultConnection, error)
 	OrganizationItems(context.Context, account.Profile, string, actionintent.VaultReference) ([]typedvault.ItemMetadata, error)
+	OrganizationItemMetadata(context.Context, account.Profile, string, actionintent.VaultReference, []string) ([]typedvault.ItemMetadata, error)
 	ApplyOrganizationChanges(context.Context, account.Profile, string, actionintent.VaultReference, []actionintent.ItemChange) (int, error)
 	DeleteOrganizationItem(context.Context, account.Profile, string, actionintent.VaultReference, string, uint64) error
 }
@@ -42,6 +43,10 @@ func (v organizationItemVault) MetadataItems(ctx context.Context, profile accoun
 	return v.service.OrganizationItems(ctx, profile, token, v.vault)
 }
 
+func (v organizationItemVault) ItemMetadata(ctx context.Context, profile account.Profile, token string, itemIDs []string) ([]typedvault.ItemMetadata, error) {
+	return v.service.OrganizationItemMetadata(ctx, profile, token, v.vault, itemIDs)
+}
+
 func (v organizationItemVault) GroupingSummaries(ctx context.Context, profile account.Profile, token string) ([]typedvault.GroupSummary, error) {
 	items, err := v.MetadataItems(ctx, profile, token)
 	return typedvault.GroupSummaries(items), err
@@ -61,7 +66,7 @@ func (organizationItemVault) PutDirect(context.Context, account.Profile, string,
 	return 0, remote.ErrRootless
 }
 
-func (organizationItemVault) Items(context.Context, account.Profile, string) ([]typedvault.Item, error) {
+func (organizationItemVault) Items(context.Context, account.Profile, string, ...string) ([]typedvault.Item, error) {
 	return nil, remote.ErrRootless
 }
 

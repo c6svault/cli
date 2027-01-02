@@ -64,8 +64,8 @@ type remoteActionService interface {
 // connectedRemoteVault gives request commands metadata and ciphertext only.
 // Values reach them solely through an approved delivery.
 type connectedRemoteVault interface {
-	MetadataItems(context.Context, account.Profile, string) ([]typedvault.ItemMetadata, error)
-	OrganizationItems(context.Context, account.Profile, string, actionintent.VaultReference) ([]typedvault.ItemMetadata, error)
+	ItemMetadata(context.Context, account.Profile, string, []string) ([]typedvault.ItemMetadata, error)
+	OrganizationItemMetadata(context.Context, account.Profile, string, actionintent.VaultReference, []string) ([]typedvault.ItemMetadata, error)
 	Status(string) (remote.VaultConnection, error)
 	ValidateAttachmentForInjection(context.Context, account.Profile, string, actionintent.AttachmentReference) error
 	DownloadAttachment(context.Context, account.Profile, string, actionintent.AttachmentReference) (remote.EncryptedAttachment, error)
@@ -201,7 +201,7 @@ func createActionRequestWithDefaults(ctx context.Context, args []string, stdout,
 	}
 	// Catch wrong references before asking the owner. The approver checks them again.
 	if len(intent.Process.Secrets) > 0 {
-		items, err := vault.MetadataItems(ctx, profile, token)
+		items, err := vault.ItemMetadata(ctx, profile, token, referencedItems(intent, nil))
 		if err != nil {
 			fmt.Fprintf(stderr, "request input preflight failed: %s\n", remoteDeviceError(err))
 			return 1
@@ -211,7 +211,7 @@ func createActionRequestWithDefaults(ctx context.Context, args []string, stdout,
 			if err != nil {
 				break
 			}
-			items, readErr := vault.OrganizationItems(ctx, profile, token, organization)
+			items, readErr := vault.OrganizationItemMetadata(ctx, profile, token, organization, referencedItems(intent, &organization))
 			if errors.Is(readErr, remote.ErrNoOrganizationKey) {
 				// Only the approver can check these.
 				continue
@@ -834,12 +834,27 @@ func referencedVaults(intent actionintent.Intent) []actionintent.VaultReference 
 	return vaults
 }
 
+// referencedItems names the items of one vault, where nil is the Personal one.
+func referencedItems(intent actionintent.Intent, vault *actionintent.VaultReference) []string {
+	var items []string
+	for _, reference := range intent.Process.Secrets {
+		if sameVault(reference.Vault, vault) {
+			items = append(items, reference.ItemID)
+		}
+	}
+	return items
+}
+
+func sameVault(a, b *actionintent.VaultReference) bool {
+	return (a == nil) == (b == nil) && (a == nil || *a == *b)
+}
+
 // checkSecretReferences checks the references to one vault, where nil is the Personal one,
 // against its items. It uses field metadata only. Whether a value is empty or an
 // OTP setup is valid is visible to the approving device, not to this CLI.
 func checkSecretReferences(intent actionintent.Intent, vault *actionintent.VaultReference, items []typedvault.ItemMetadata) error {
 	for _, reference := range intent.Process.Secrets {
-		if (reference.Vault == nil) != (vault == nil) || (vault != nil && *reference.Vault != *vault) {
+		if !sameVault(reference.Vault, vault) {
 			continue
 		}
 		code := "request_item_revision_unavailable"

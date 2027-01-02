@@ -195,12 +195,16 @@ func createOTPSession(ctx context.Context, o otpSessionOptions, profile account.
 		return actionRequestView{}, &otpError{"otp_invalid_arguments", personalPathMessage, true}
 	}
 	// This also moves the CLI to the keys of a converted Personal vault, which every request uses.
-	items, err := vault.MetadataItems(ctx, profile, token)
+	var personal []string
+	if o.vault == nil {
+		personal = []string{o.item}
+	}
+	items, err := vault.ItemMetadata(ctx, profile, token, personal)
 	if err != nil {
 		return actionRequestView{}, err
 	}
 	if o.vault != nil {
-		items, err = vault.OrganizationItems(ctx, profile, token, *o.vault)
+		items, err = vault.OrganizationItemMetadata(ctx, profile, token, *o.vault, []string{o.item})
 		if errors.Is(err, remote.ErrNoOrganizationKey) && o.field != "" && o.revision != 0 {
 			// Only the approver can check these.
 			return requestOTPSession(ctx, o, actionintent.OTPSession{Vault: o.vault, ItemID: o.item, FieldID: o.field, Revision: o.revision}, "", profile, token, vault, actions)
