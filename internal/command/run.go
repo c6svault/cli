@@ -945,7 +945,7 @@ func runRemoteDevice(args []string, stdout, stderr io.Writer, profiles *account.
 		seen := map[string]bool{}
 		for len(values) != 0 {
 			if len(values) < 2 || seen[values[0]] || values[1] == "" {
-				fmt.Fprintln(stderr, "usage: c6s device list [--state <pending|trusted|revoked>] [--kind <ios|macos|windows|cli>] [--json]")
+				fmt.Fprintln(stderr, "usage: c6s device list [--state <pending|trusted|revoked>] [--kind <ios|android|macos|windows|cli>] [--json]")
 				return 2
 			}
 			switch values[0] {
@@ -954,7 +954,7 @@ func runRemoteDevice(args []string, stdout, stderr io.Writer, profiles *account.
 			case "--kind":
 				kindFilter = values[1]
 			default:
-				fmt.Fprintln(stderr, "usage: c6s device list [--state <pending|trusted|revoked>] [--kind <ios|macos|windows|cli>] [--json]")
+				fmt.Fprintln(stderr, "usage: c6s device list [--state <pending|trusted|revoked>] [--kind <ios|android|macos|windows|cli>] [--json]")
 				return 2
 			}
 			seen[values[0]] = true
@@ -964,8 +964,8 @@ func runRemoteDevice(args []string, stdout, stderr io.Writer, profiles *account.
 			fmt.Fprintln(stderr, "device state must be pending, trusted, or revoked")
 			return 2
 		}
-		if kindFilter != "" && kindFilter != "ios" && kindFilter != "macos" && kindFilter != "windows" && kindFilter != "cli" {
-			fmt.Fprintln(stderr, "device kind must be ios, macos, windows, or cli")
+		if kindFilter != "" && kindFilter != "ios" && kindFilter != "android" && kindFilter != "macos" && kindFilter != "windows" && kindFilter != "cli" {
+			fmt.Fprintln(stderr, "device kind must be ios, android, macos, windows, or cli")
 			return 2
 		}
 	} else if args[0] == "revoke" {

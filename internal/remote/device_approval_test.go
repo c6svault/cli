@@ -24,7 +24,7 @@ type approvalSignerFunc func([]byte) ([]byte, error)
 func (function approvalSignerFunc) Sign(value []byte) ([]byte, error) { return function(value) }
 
 func TestTrustedCLIApprovalWrapsRootOnlyForExactPendingNativeDevice(t *testing.T) {
-	for _, kind := range []string{"ios", "macos", "windows"} {
+	for _, kind := range []string{"ios", "android", "macos", "windows"} {
 		t.Run(kind, func(t *testing.T) { verifyTrustedCLINativeApproval(t, kind) })
 	}
 }

@@ -14,6 +14,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -299,9 +300,12 @@ func (s *Service) Rename(ctx context.Context, profile account.Profile, accessTok
 	return device, nil
 }
 
+// A kind that this version does not know is listed as it is. It gives the device no right here.
+var listedDeviceKind = regexp.MustCompile(`^[a-z][a-z0-9_]{0,31}$`)
+
 func validListedDevice(device Device, organizationID string) bool {
 	return validIdentifier(device.ID, "dev_") && device.OrganizationID == organizationID && device.Name != "" && len([]rune(device.Name)) <= 64 &&
-		(device.Kind == "ios" || device.Kind == "macos" || device.Kind == "cli" || device.Kind == "windows") &&
+		listedDeviceKind.MatchString(device.Kind) &&
 		(device.TrustState == "pending" || device.TrustState == "trusted" || device.TrustState == "revoked") && !device.CreatedAt.IsZero()
 }
 

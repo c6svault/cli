@@ -201,7 +201,7 @@ c6s device setup [--json]
 c6s device status [--json]
 c6s device enroll [--json]
 c6s device remote-status [--json]
-c6s device list [--state pending] [--kind ios|macos|windows|cli] [--json]
+c6s device list [--state pending] [--kind ios|android|macos|windows|cli] [--json]
 c6s device rename <device-id> "My Mac" [--json]
 c6s device approve <pending-native-device-id> [--json]
 c6s device revoke --yes [--json]
@@ -317,7 +317,7 @@ never accepts or prints private key material. Windows and Ubuntu development bui
 use the explicit software-key credential-store models in their platform guides.
 Other operating systems remain unavailable until an adapter is qualified.
 
-A connected trusted CLI can recover one exact pending iOS or macOS device with
+A connected trusted CLI can recover one exact pending iOS, Android, macOS or Windows device with
 `c6s device approve`. The full target ID is supplied once; the
 command displays the bounded device metadata before mutation, signs the accepted
 pairing transcript, and encrypts the existing Personal-vault root key only to the
