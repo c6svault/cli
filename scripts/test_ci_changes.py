@@ -16,7 +16,7 @@ class Changes(unittest.TestCase):
 
     def test_everything_else_is_code(self):
         for name in ('cmd/c6s/main.go', 'go.sum', 'install.sh', '.gitignore', 'Makefile', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
-                     '.github/workflows/ci.yml', 'internal/teamrequest/testdata/a.md', 'new.txt'):
+                     '.github/workflows/ci.yml', 'internal/teamrequest/testdata/a.md', 'docs/example_test.go', 'new.txt'):
             with self.subTest(name=name):
                 self.assertTrue(ci.affects_code(['README.md', name]))
 

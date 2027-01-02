@@ -14,7 +14,7 @@ import sys
 # Only people and GitHub use these. THIRD_PARTY_NOTICES.md is not here, because packages contain it.
 NO_CODE_FILES = {'.gitleaks.toml', '.gitleaksignore', '.github/CODEOWNERS', '.github/dependabot.yml',
                  'AGENTS.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'NOTICE', 'README.md', 'SECURITY.md'}
-NO_CODE_FOLDERS = ('docs/', '.github/ISSUE_TEMPLATE/')
+NO_CODE_FOLDER = '.github/ISSUE_TEMPLATE/'
 # The build caches are named after these. Only a run on main can save a cache for everyone.
 CACHE_FILES = {'go.mod', 'go.sum', 'mise.toml'}
 
@@ -41,7 +41,8 @@ def files_of_other_commits(head):
 
 def affects_code(changed):
     return changed is None or any(
-        name not in NO_CODE_FILES and not name.startswith(NO_CODE_FOLDERS)
+        name not in NO_CODE_FILES and not name.startswith(NO_CODE_FOLDER)
+        and not (name.startswith('docs/') and name.endswith('.md'))
         and not (name.startswith('internal/') and name.endswith('/README.md')) for name in changed)
 
 
