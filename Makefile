@@ -1,13 +1,16 @@
+# One test at a time, for a computer that does other work too. CI runs the packages side by side.
+TEST_FLAGS ?= -p 1 -parallel 1
+
 .PHONY: build check fuzz-smoke test test-race test-release test-release-source
 
 build:
 	go build -trimpath -o bin/c6s ./cmd/c6s
 
 test:
-	go test -p 1 -parallel 1 ./...
+	go test $(TEST_FLAGS) ./...
 
 test-race:
-	go test -race -p 1 -parallel 1 ./...
+	go test -race $(TEST_FLAGS) ./...
 
 test-release:
 	scripts/test-release-package.sh
@@ -17,7 +20,7 @@ test-release-source:
 
 check:
 	test -z "$$(gofmt -l .)"
-	go test -p 1 -parallel 1 ./...
+	go test $(TEST_FLAGS) ./...
 	go vet ./...
 	go build -trimpath -o /dev/null ./cmd/c6s
 

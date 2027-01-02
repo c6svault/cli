@@ -134,3 +134,7 @@ go vet ./...
 Pull requests run on GitHub-hosted machines without secrets: the full and race tests, a
 secret scan of the history, a test package for Ubuntu and one for macOS. They don't reach a
 real Keychain, Secret Service, account or server. Every action is pinned to a commit.
+
+A change that only touches texts skips the builds and tests, and `main` doesn't repeat what the
+pull request has checked. `scripts/ci_changes.py` decides that; a new kind of file counts as code
+until it is listed there. Releases always run everything, without caches.
