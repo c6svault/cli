@@ -29,7 +29,7 @@ func (h loopbackHTTP) Do(r *http.Request) (*http.Response, error) {
 	return h.client.Do(r)
 }
 
-// TestNativeHybridInteropCLI lets the iPhone app's test drive this CLI against a real server.
+// TestNativeHybridInteropCLI lets the tests of the iPhone and Android apps drive this CLI against a real server.
 // The steps are in docs/NATIVE_SERVER_INTEROP.md of c6s-ios.
 func TestNativeHybridInteropCLI(t *testing.T) {
 	address, guard := os.Getenv("C6S_NATIVE_INTEROP_CLI_ADDRESS"), os.Getenv("C6S_NATIVE_INTEROP_CLI_TOKEN")
@@ -259,6 +259,100 @@ func TestNativeHybridInteropCLI(t *testing.T) {
 			}
 			return errors.New("the item is missing")
 		},
+	}
+	// What the owner decides on a phone: one run with a value, a code and a file, the codes of one field
+	// for a while, and a change. The item and its fields come from the phone's test.
+	var asked []ActionRequest
+	steps["/ask"] = func(ctx context.Context, in map[string]string) error {
+		current, err := devices.Status(ctx, profile, token)
+		if err != nil {
+			return err
+		}
+		connection, err := vaults.Connect(ctx, profile, token, current, identity)
+		if err != nil {
+			return errors.Join(errors.New("connect"), err)
+		}
+		items, err := vaults.MetadataItems(ctx, profile, token)
+		if err != nil {
+			return errors.Join(errors.New("list items"), err)
+		}
+		var revision uint64
+		for _, item := range items {
+			if item.ID == in["item_id"] {
+				revision = item.Revision
+			}
+		}
+		upload, err := vaults.PlanDirectAttachmentUpload(ctx, profile, token, in["item_id"], "synthetic.txt", "text/plain", "reference_only", []byte("SYNTHETIC_FILE"))
+		if err != nil {
+			return errors.Join(errors.New("plan upload"), err)
+		}
+		file, err := vaults.ApplyAttachmentUpload(ctx, profile, token, upload)
+		if err != nil {
+			return errors.Join(errors.New("upload"), err)
+		}
+		for _, intent := range []actionintent.Intent{
+			{Summary: "Synthetic run", Process: actionintent.Process{Executable: "/usr/bin/env", Arguments: []string{}, Secrets: []actionintent.SecretReference{
+				{ItemID: in["item_id"], FieldID: in["value_field"], Revision: revision, Environment: "VALUE", Use: "value"},
+				{ItemID: in["item_id"], FieldID: in["code_field"], Revision: revision, Environment: "CODE", Use: "totp"},
+			}, Attachments: []actionintent.AttachmentReference{{ItemID: in["item_id"], AttachmentID: file.ID, Revision: file.Revision, Environment: "FILE"}}}},
+			{Summary: "Synthetic codes", OTPSession: &actionintent.OTPSession{ItemID: in["item_id"], FieldID: in["code_field"], Revision: revision}},
+			{Summary: "Synthetic change", Changes: []actionintent.ItemChange{createChange(itemID)}},
+			{Summary: "Synthetic denial", OTPSession: &actionintent.OTPSession{ItemID: in["item_id"], FieldID: in["code_field"], Revision: revision}},
+		} {
+			intent.ApprovalTTLSeconds, intent.ExecutionTTLSeconds = 300, 120
+			request, err := actions.Create(ctx, profile, token, connection, intent)
+			if err != nil {
+				return errors.Join(errors.New(intent.Summary), err)
+			}
+			asked = append(asked, request)
+		}
+		return nil
+	}
+	steps["/answers"] = func(ctx context.Context, _ map[string]string) error {
+		requests, err := actions.List(ctx, profile, token, "")
+		if err != nil {
+			return err
+		}
+		for _, request := range requests {
+			intent, err := actions.Open(profile, request)
+			if err != nil {
+				return err
+			}
+			answer[intent.Summary] = request.State
+			if request.State != "approved" || intent.Delivery == nil {
+				continue
+			}
+			grant, err := actions.Grant(ctx, profile, token, request.ID)
+			if err != nil || grant.Token == nil {
+				return errors.Join(errors.New("grant"), err)
+			}
+			take := actions.Consume
+			if intent.OTPSession != nil {
+				take = actions.ReadOTP
+			}
+			taken, err := take(ctx, profile, token, request.ID, *grant.Token)
+			if err != nil {
+				return errors.Join(errors.New("take"), err)
+			}
+			released, err := actions.OpenDelivery(profile, request, intent, taken)
+			if err != nil {
+				return errors.Join(errors.New("open"), err)
+			}
+			for name, value := range released.Values {
+				answer[name] = value
+			}
+			for name, code := range released.Codes {
+				answer[name] = code.SlotStart.UTC().Format(time.RFC3339) + " " + code.Code
+			}
+			for name, file := range released.Attachments {
+				answer[name] = file.PlaintextSHA256
+			}
+		}
+		if len(requests) != len(asked) {
+			return errors.New("a request is missing")
+		}
+		close(done)
+		return nil
 	}
 	server := &http.Server{ReadHeaderTimeout: 2 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		step, ok := steps[r.URL.Path]
