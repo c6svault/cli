@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/c6svault/cli/internal/account"
@@ -51,13 +52,19 @@ type hybridState struct {
 	Format int `json:"format"`
 	// Conversion recognizes the bundle that follows a conversion. It opens nothing.
 	Conversion []byte `json:"conversion,omitempty"`
+	// Generation is that of the keys in the bundle (RFC 0039), and absent for the first.
+	Generation int `json:"generation,omitempty"`
 }
 
 func hybridStateAccount(profileID string) string { return "remote-hybrid-v1:" + profileID }
 
 func (s *VaultService) loadHybridState(profileID, deviceID string) (hybridState, error) {
-	fresh := hybridState{DeviceID: deviceID, Format: formatOriginal}
-	raw, err := s.rootKeys.Get(hybridStateAccount(profileID))
+	return loadHybridState(s.rootKeys, profileID, deviceID)
+}
+
+func loadHybridState(store deviceidentity.Store, profileID, deviceID string) (hybridState, error) {
+	fresh := hybridState{DeviceID: deviceID, Format: formatOriginal, Generation: 1}
+	raw, err := store.Get(hybridStateAccount(profileID))
 	if errors.Is(err, deviceidentity.ErrNotFound) {
 		return fresh, nil
 	}
@@ -65,12 +72,13 @@ func (s *VaultService) loadHybridState(profileID, deviceID string) (hybridState,
 		return hybridState{}, err
 	}
 	var state hybridState
-	if json.Unmarshal(raw, &state) != nil || (state.Format != formatOriginal && state.Format != formatSealedFields) {
+	if json.Unmarshal(raw, &state) != nil || (state.Format != formatOriginal && state.Format != formatSealedFields) || state.Generation < 0 {
 		return hybridState{}, errors.New("read post-quantum vault state")
 	}
 	if state.DeviceID != deviceID {
 		return fresh, nil
 	}
+	state.Generation = max(state.Generation, 1)
 	return state, nil
 }
 
@@ -227,7 +235,7 @@ func (s *VaultService) enrolInBackground(ctx context.Context, profile account.Pr
 }
 
 // openHybridKeys returns false when no post-quantum wrap exists for this CLI. confirmed means
-// that a device with the vault root from before the conversion made it.
+// that a device with the keys from before the conversion or change made it.
 func (s *VaultService) openHybridKeys(ctx context.Context, profile account.Profile, token, vaultID string, state hybridState) (bundle []byte, confirmed, found bool, err error) {
 	fail := func(err error) ([]byte, bool, bool, error) { return nil, false, false, err }
 	var wire struct {
@@ -286,17 +294,30 @@ func (s *VaultService) openHybridKeys(ctx context.Context, profile account.Profi
 func (s *VaultService) receiveHybridKeys(ctx context.Context, profile account.Profile, token, vaultID string, state hybridState) (created string, found bool, err error) {
 	// Read first: a conversion in between then looks like the original format, and a
 	// confirmed replacement below corrects that.
-	format, err := s.serverFormat(ctx, profile, token, vaultID)
+	format, generation, err := s.serverKeys(ctx, profile, token, vaultID)
 	if err != nil {
 		return "", false, err
+	}
+	if generation < state.Generation {
+		return "", false, ErrInvalidResponse // A server must not lead this CLI back to older keys.
+	}
+	if state.Format == formatSealedFields {
+		// The next keys prove themselves with the present ones.
+		held, err := loadBundle(s.rootKeys, profile.ID, profile.OrganizationID, vaultID, state.DeviceID)
+		if err != nil {
+			return "", false, err
+		}
+		if state.Conversion, err = hybriddevice.ConversionValue(held.ChannelKey); err != nil {
+			return "", false, err
+		}
 	}
 	bundle, confirmed, found, err := s.openHybridKeys(ctx, profile, token, vaultID, state)
 	if err != nil || !found {
 		return "", false, err
 	}
 	created, err = s.storeApprovedKey(profile, vaultID, state.DeviceID, bundle, true)
-	if errors.Is(err, ErrVaultKeyMismatch) && confirmed && state.Format == formatOriginal {
-		// A run that stops after this finds an equal bundle the next time and only stores the format.
+	if errors.Is(err, ErrVaultKeyMismatch) && confirmed && (state.Format == formatOriginal || generation > state.Generation) {
+		// A run that stops after this finds an equal bundle the next time and only stores the state.
 		format = formatSealedFields
 		if err := s.rootKeys.Set(bundleAccount(profile.ID), bundle); err != nil {
 			return "", false, errors.New("store approved vault key")
@@ -309,40 +330,85 @@ func (s *VaultService) receiveHybridKeys(ctx context.Context, profile account.Pr
 	if err != nil {
 		return "", false, err
 	}
-	state.Format = format
+	state.Format, state.Generation = max(format, state.Format), generation
 	return created, true, s.saveHybridState(profile.ID, state)
 }
 
-// followConversion takes the new keys of a vault that was converted since this CLI last looked.
-// It reports false when nothing changed.
-func (s *VaultService) followConversion(ctx context.Context, profile account.Profile, token string, connection VaultConnection) (bool, error) {
+// followKeys takes the new keys of a vault that was converted or got other keys since this CLI
+// last looked. It reports false when nothing changed.
+func (s *VaultService) followKeys(ctx context.Context, profile account.Profile, token string, connection VaultConnection) (bool, error) {
 	if s.identity == nil {
 		return false, nil
 	}
 	state, err := s.loadHybridState(profile.ID, connection.DeviceID)
-	if err != nil || state.Format != formatOriginal {
+	if err != nil {
 		return false, err
 	}
-	if format, err := s.serverFormat(ctx, profile, token, connection.VaultID); err != nil || format != formatSealedFields {
+	if format, generation, err := s.serverKeys(ctx, profile, token, connection.VaultID); err != nil || (format <= state.Format && generation <= state.Generation) {
 		return false, err
 	}
 	_, found, err := s.receiveHybridKeys(ctx, profile, token, connection.VaultID, state)
 	return found, err
 }
 
-// serverFormat is the original one on a server without the route.
-func (s *VaultService) serverFormat(ctx context.Context, profile account.Profile, token, vaultID string) (int, error) {
+// keysChanged reports the answer of the server to a call with the keys of an earlier generation.
+func keysChanged(err error) bool {
+	rejected, ok := errors.AsType[*Rejection](err)
+	return ok && rejected.Code == "key_generation_changed"
+}
+
+// withCurrentKeys repeats a call once when the vault has new keys and this CLI could take them.
+func withCurrentKeys[T any](ctx context.Context, s *VaultService, profile account.Profile, token string, call func() (T, error)) (T, error) {
+	value, err := call()
+	if !keysChanged(err) {
+		return value, err
+	}
+	followed, followErr := s.FollowKeys(ctx, profile, token)
+	if followErr != nil {
+		return value, followErr
+	}
+	if !followed {
+		return value, err
+	}
+	return call()
+}
+
+// FollowKeys takes the vault's new keys, if it has any.
+func (s *VaultService) FollowKeys(ctx context.Context, profile account.Profile, token string) (bool, error) {
+	connection, err := s.Status(profile.ID)
+	if err != nil || !connection.Connected {
+		return false, err
+	}
+	return s.followKeys(ctx, profile, token, connection)
+}
+
+// nameKeys tells the server which keys a call works with. Read the generation before the keys:
+// then a change in between makes the server refuse the call.
+func nameKeys(request *http.Request, generation int) {
+	if generation > 1 {
+		request.Header.Set("C6S-Key-Generation", strconv.Itoa(generation))
+	}
+}
+
+// serverKeys returns the vault's format and the generation of its keys. They are the first ones
+// on a server without the route.
+func (s *VaultService) serverKeys(ctx context.Context, profile account.Profile, token, vaultID string) (format, generation int, err error) {
 	var answer struct {
-		Format int `json:"format"`
+		Format     int  `json:"format"`
+		Generation *int `json:"generation"`
 	}
 	found, err := s.hybridCall(ctx, profile, token, http.MethodGet, "/v1/vaults/"+vaultID+"/secret-format", nil, &answer)
 	if err != nil || !found {
-		return formatOriginal, err
+		return formatOriginal, 1, err
 	}
-	if answer.Format != formatOriginal && answer.Format != formatSealedFields {
-		return 0, ErrInvalidResponse
+	generation = 1
+	if answer.Generation != nil {
+		generation = *answer.Generation
 	}
-	return answer.Format, nil
+	if (answer.Format != formatOriginal && answer.Format != formatSealedFields) || generation < 1 || (generation > 1 && answer.Format != formatSealedFields) {
+		return 0, 0, ErrInvalidResponse
+	}
+	return answer.Format, generation, nil
 }
 
 // hybridCall reports false for 404, which means both that nothing is stored and that the server

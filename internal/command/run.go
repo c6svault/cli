@@ -219,7 +219,7 @@ func runWithProfilePath(args []string, stdin io.Reader, stdout, stderr io.Writer
 			if requestArguments[0] == "session" || requestArguments[0] == "get" {
 				return runOTPSession(requestArguments, stdout, stderr, profiles,
 					account.NewRefreshingStore(profiles, keystore.NewSessionStore(channel), account.NewLoginService()),
-					remoteVault, remote.NewActionService(keystore.NewRemoteStateStore(channel), keystore.NewRemoteVaultStore(channel)), defaults)
+					remoteVault, remote.NewActionService(keystore.NewRemoteStateStore(channel), keystore.NewRemoteVaultStore(channel)).WithVault(remoteVault), defaults)
 			}
 			requestArguments = append([]string{"create"}, requestArguments[1:]...)
 			for index := range requestArguments {
@@ -233,7 +233,7 @@ func runWithProfilePath(args []string, stdin io.Reader, stdout, stderr io.Writer
 		}
 		return runActionRequestWithDefaults(
 			requestArguments, stdout, stderr, profiles, account.NewRefreshingStore(profiles, keystore.NewSessionStore(channel), account.NewLoginService()),
-			remoteVault, remote.NewActionService(keystore.NewRemoteStateStore(channel), keystore.NewRemoteVaultStore(channel)), defaults,
+			remoteVault, remote.NewActionService(keystore.NewRemoteStateStore(channel), keystore.NewRemoteVaultStore(channel)).WithVault(remoteVault), defaults,
 		)
 	case "attachment":
 		accountPath, err := profilePath(channel)
@@ -381,7 +381,7 @@ func runWithProfilePath(args []string, stdin io.Reader, stdout, stderr io.Writer
 			tokens := account.NewRefreshingStore(profiles, keystore.NewSessionStore(channel), account.NewLoginService())
 			hosted := newRemoteVault(channel, profiles)
 			defaults, settingsErr := requestsettings.Read(filepath.Join(filepath.Dir(accountPath), "request-settings.json"))
-			changes := newItemChangeRuntime(profiles, tokens, hosted, remote.NewActionService(keystore.NewRemoteStateStore(channel), keystore.NewRemoteVaultStore(channel)), defaults)
+			changes := newItemChangeRuntime(profiles, tokens, hosted, remote.NewActionService(keystore.NewRemoteStateStore(channel), keystore.NewRemoteVaultStore(channel)).WithVault(hosted), defaults)
 			changes.settingsErr = settingsErr
 			if vault != nil {
 				changes.vault = organizationItemVault{hosted, *vault}
@@ -1162,6 +1162,8 @@ func remoteDeviceError(err error) string {
 		return fmt.Sprintf("hosted item %s at revision %d contains an unsupported or invalid typed-item document; no items were changed", document.ItemID, document.Revision)
 	case errors.As(err, &rejection) && rejection.Code == "recovery_kit_required":
 		return "create and export an active Recovery Kit from a trusted c6s app, then retry"
+	case errors.As(err, &rejection) && rejection.Code == "key_generation_changed":
+		return "the keys of your vault changed; run the command again"
 	case errors.As(err, &rejection):
 		return fmt.Sprintf("the server rejected the request (HTTP %d)", rejection.StatusCode)
 	case errors.Is(err, remote.ErrRootless):

@@ -18,7 +18,8 @@ import (
 // vault. Existing encrypted list pages are used, but no secret envelope is
 // authenticated/decrypted and no field values are returned.
 //
-// It also notices a conversion of the vault (RFC 0025): the metadata key changes with it.
+// It also notices a conversion of the vault (RFC 0025) and a change of its keys (RFC 0039):
+// the metadata key changes with them.
 func (s *VaultService) MetadataItems(ctx context.Context, profile account.Profile, accessToken string) ([]typedvault.ItemMetadata, error) {
 	items, err := s.metadataItems(ctx, profile, accessToken)
 	connection, statusErr := s.Status(profile.ID)
@@ -27,8 +28,8 @@ func (s *VaultService) MetadataItems(ctx context.Context, profile account.Profil
 	}
 	var unreadable *ItemDocumentError
 	// An empty list says nothing about the vault's keys, and this CLI may write next.
-	if errors.As(err, &unreadable) || (err == nil && len(items) == 0) {
-		if followed, followErr := s.followConversion(ctx, profile, accessToken, connection); followErr != nil {
+	if errors.As(err, &unreadable) || keysChanged(err) || (err == nil && len(items) == 0) {
+		if followed, followErr := s.followKeys(ctx, profile, accessToken, connection); followErr != nil {
 			return nil, followErr
 		} else if followed {
 			return s.metadataItems(ctx, profile, accessToken)
@@ -55,7 +56,7 @@ func (s *VaultService) metadataItems(ctx context.Context, profile account.Profil
 	if e != nil {
 		return nil, e
 	}
-	values, e := s.allEncryptedItems(ctx, ep, accessToken)
+	values, e := s.allEncryptedItems(ctx, ep, accessToken, conn.Generation)
 	if e != nil {
 		return nil, e
 	}

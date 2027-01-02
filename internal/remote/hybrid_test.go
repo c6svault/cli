@@ -17,7 +17,9 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -39,8 +41,10 @@ type hybridHTTP struct {
 	t            *testing.T
 	off          bool
 	format       int
+	generation   int
 	keys         map[string]hybridKeysWire
 	wrap         map[string]any
+	requests     int
 	organization string
 	phoneP256    *ecdsa.PrivateKey
 	phoneKeys    hybriddevice.Keys
@@ -179,7 +183,18 @@ func (h *hybridHTTP) Do(r *http.Request) (*http.Response, error) {
 		if h.off {
 			return missing()
 		}
+		if h.generation > 1 {
+			return answer(map[string]int{"format": h.format, "generation": h.generation})
+		}
 		return answer(map[string]int{"format": h.format})
+	case h.generation > 1 && !strings.Contains(path, "/device-key/") && (strings.HasPrefix(path, "/v1/vaults/") || path == "/v1/action-requests") &&
+		r.Header.Get("C6S-Key-Generation") != strconv.Itoa(h.generation):
+		return &http.Response{StatusCode: 409, Body: io.NopCloser(strings.NewReader(`{"code":"key_generation_changed"}`)), Header: http.Header{}}, nil
+	case path == "/v1/action-requests":
+		h.requests++
+		return &http.Response{StatusCode: 500, Body: io.NopCloser(strings.NewReader(`{}`)), Header: http.Header{}}, nil
+	case r.Method == http.MethodDelete:
+		return &http.Response{StatusCode: 204, Body: http.NoBody, Header: http.Header{}}, nil
 	case path == "/v1/vaults/"+archiveVault+"/device-key/hybrid":
 		if h.off || h.wrap == nil {
 			return missing()
@@ -410,4 +425,106 @@ func TestListFollowsAConversion(t *testing.T) {
 	if items, err := service.MetadataItems(ctx, profile, token); err != nil || len(items) != 1 || items[0].Title != "New login" {
 		t.Fatal(items, err)
 	}
+}
+
+// The owner's phone changes the keys again and again (RFC 0039). Whatever this CLI does next takes them.
+func TestFollowsEveryKeyChange(t *testing.T) {
+	service, h, profile, token, root := hybridFixture(t, false)
+	ctx, keys, id := context.Background(), service.rootKeys.(*memoryState), "itm_01ARZ3NDEKTSV4RRFFQ69G5FB1"
+	if err := service.EnrolHybridKeys(ctx, profile, token, directDevice); err != nil {
+		t.Fatal(err)
+	}
+	roots := [][]byte{root, bytes.Repeat([]byte{9}, 32), bytes.Repeat([]byte{10}, 32), bytes.Repeat([]byte{11}, 32)}
+	h.convert(roots[1], root)
+	if _, err := service.ApplyChanges(ctx, profile, token, []actionintent.ItemChange{createChange(id)}); err != nil {
+		t.Fatal(err)
+	}
+	actions := NewActionServiceForTest(h, service.state, keys, rand.Reader, service.now).WithVault(service)
+	calls := map[string]func() error{
+		"list": func() error { _, err := service.MetadataItems(ctx, profile, token); return err },
+		"files": func() error {
+			_, err := service.Attachments(ctx, profile, token, id)
+			return err
+		},
+		"upload": func() error {
+			plan, err := service.PlanDirectAttachmentUpload(ctx, profile, token, id, "synthetic.pem", "application/octet-stream", "never_agent", []byte("SYNTHETIC"))
+			if err == nil {
+				_, err = service.ApplyAttachmentUpload(ctx, profile, token, plan)
+			}
+			return err
+		},
+		"delete": func() error { return service.Delete(ctx, profile, token, id, 1) },
+		"request": func() error {
+			connection, err := service.Status(profile.ID)
+			if err != nil {
+				return err
+			}
+			before := h.requests
+			_, err = actions.Create(ctx, profile, token, connection, actionintent.Intent{SchemaVersion: 5, Summary: "Codes", ApprovalTTLSeconds: 300, ExecutionTTLSeconds: 1800,
+				OTPSession: &actionintent.OTPSession{ItemID: id, FieldID: "fld_222222222222222222222222", Revision: 1}})
+			if h.requests == before+1 {
+				return nil // The server got it. What it answers doesn't matter here.
+			}
+			return err
+		},
+	}
+	item := h.items
+	for generation := 2; generation < len(roots); generation++ {
+		before, proof := maps.Clone(keys.values), roots[generation-1]
+		held := storedBundle(t, service, profile)
+		h.items, h.generation = map[string]encryptedItem{}, generation
+
+		h.convert(roots[generation], nil)
+		if err := calls["list"](); !errors.Is(err, ErrVaultKeyMismatch) {
+			t.Fatal("took keys without a proof", err)
+		}
+		h.convert(roots[generation], roots[generation-2])
+		if err := calls["list"](); !errors.Is(err, ErrVaultKeyMismatch) {
+			t.Fatal("took keys with an older proof", err)
+		}
+		if after := storedBundle(t, service, profile); !bytes.Equal(after.Bytes(), held.Bytes()) {
+			t.Fatal("replaced the stored keys")
+		}
+
+		h.convert(roots[generation], proof)
+		want, _ := sealedresult.BundleFromRoot(roots[generation], profile.OrganizationID, archiveVault, directDevice)
+		for name, call := range calls {
+			keys.values, h.items = maps.Clone(before), item
+			if name == "list" {
+				h.items = nil // The fixture doesn't seal the item again.
+			}
+			if err := call(); err != nil {
+				t.Fatalf("%s in generation %d: %v", name, generation, err)
+			}
+			if after, status := storedBundle(t, service, profile), must(service.Status(profile.ID)); !bytes.Equal(after.Bytes(), want.Bytes()) || status.Generation != generation {
+				t.Fatalf("%s left generation %d", name, status.Generation)
+			}
+		}
+
+		// A run that stopped between the two stored values goes on.
+		stopped := maps.Clone(before)
+		stopped[bundleAccount(profile.ID)] = want.Bytes()
+		keys.values, h.items = stopped, nil
+		if err := calls["list"](); err != nil || must(service.Status(profile.ID)).Generation != generation {
+			t.Fatal("did not go on", err)
+		}
+	}
+
+	// A server can't lead it back to keys that someone may have copied.
+	held := storedBundle(t, service, profile)
+	h.generation = 2
+	h.convert(roots[2], roots[3])
+	if err := calls["list"](); !keysChanged(err) {
+		t.Fatal("went back", err)
+	}
+	if after := storedBundle(t, service, profile); !bytes.Equal(after.Bytes(), held.Bytes()) {
+		t.Fatal("took older keys")
+	}
+}
+
+func must[T any](value T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return value
 }

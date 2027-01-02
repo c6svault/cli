@@ -90,6 +90,17 @@ type ActionService struct {
 	rootKeys deviceidentity.Store
 	random   io.Reader
 	now      func() time.Time
+	vault    keyFollower
+}
+
+type keyFollower interface {
+	FollowKeys(context.Context, account.Profile, string) (bool, error)
+}
+
+// WithVault lets a request follow a change of the vault's keys.
+func (s *ActionService) WithVault(vault keyFollower) *ActionService {
+	s.vault = vault
+	return s
 }
 
 func NewActionService(state, rootKeys deviceidentity.Store) *ActionService {
@@ -103,8 +114,27 @@ func NewActionServiceForTest(httpClient HTTPClient, state, rootKeys deviceidenti
 // Create offers fresh keys for this one request, so the approver can answer
 // without this CLI ever holding a key that opens the vault.
 func (s *ActionService) Create(ctx context.Context, profile account.Profile, token string, connection VaultConnection, intent actionintent.Intent) (ActionRequest, error) {
+	request, err := s.create(ctx, profile, token, connection, intent)
+	if !keysChanged(err) || s.vault == nil {
+		return request, err
+	}
+	followed, followErr := s.vault.FollowKeys(ctx, profile, token)
+	if followErr != nil {
+		return request, followErr
+	}
+	if !followed {
+		return request, err
+	}
+	return s.create(ctx, profile, token, connection, intent)
+}
+
+func (s *ActionService) create(ctx context.Context, profile account.Profile, token string, connection VaultConnection, intent actionintent.Intent) (ActionRequest, error) {
 	if err := validateInputs(profile, token, s.now()); err != nil || !connection.Connected || !validIdentifier(connection.DeviceID, "dev_") {
 		return ActionRequest{}, ErrNotRegistered
+	}
+	state, err := loadHybridState(s.rootKeys, profile.ID, connection.DeviceID)
+	if err != nil {
+		return ActionRequest{}, err
 	}
 	bundle, err := loadBundle(s.rootKeys, profile.ID, profile.OrganizationID, connection.VaultID, connection.DeviceID)
 	if err != nil {
@@ -164,6 +194,7 @@ func (s *ActionService) Create(ctx context.Context, profile account.Profile, tok
 	request, _ := http.NewRequestWithContext(ctx, http.MethodPost, endpointValue, bytes.NewReader(body))
 	setActionHeaders(request, token)
 	setClientPlatform(request, runtime.GOOS)
+	nameKeys(request, state.Generation)
 	request.Header.Set("Idempotency-Key", idempotency)
 	var result ActionRequest
 	if err := s.sendJSON(request, &result); err != nil {
@@ -486,6 +517,13 @@ func (s *ActionService) sendJSONWithLimit(request *http.Request, target any, max
 	case http.StatusUnauthorized:
 		return ErrSessionExpired
 	case http.StatusConflict:
+		var problem struct {
+			Code string `json:"code"`
+		}
+		_ = json.NewDecoder(io.LimitReader(response.Body, maximumResponse)).Decode(&problem)
+		if changed := (&Rejection{StatusCode: response.StatusCode, Code: problem.Code}); keysChanged(changed) {
+			return changed
+		}
 		return ErrGrantConsumed
 	case http.StatusGone:
 		return ErrRequestRejected

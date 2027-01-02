@@ -338,7 +338,7 @@ func (s *VaultService) ApplyRestore(ctx context.Context, profile account.Profile
 	for _, item := range plan.Items {
 		body := map[string]any{"revision": 1, "metadataEnvelope": base64.RawURLEncoding.EncodeToString(item.Metadata), "secretEnvelope": base64.RawURLEncoding.EncodeToString(item.Secret)}
 		var stored encryptedItem
-		if err := s.restoreJSON(ctx, profile, token, "/v1/vaults/"+plan.VaultID+"/items/"+item.ID, item.Key, body, &stored); err != nil {
+		if err := s.restoreJSON(ctx, profile, token, 1, "/v1/vaults/"+plan.VaultID+"/items/"+item.ID, item.Key, body, &stored); err != nil {
 			return progress, err
 		}
 		if stored.ID != item.ID || stored.VaultID != plan.VaultID || stored.Revision != 1 || stored.Deleted || stored.MetadataEnvelope == nil || stored.SecretEnvelope == nil ||
@@ -348,7 +348,7 @@ func (s *VaultService) ApplyRestore(ctx context.Context, profile account.Profile
 		progress.Items++
 	}
 	for _, a := range plan.Attachments {
-		if err := s.applyPreparedAttachment(ctx, profile, token, plan.VaultID, a); err != nil {
+		if err := s.applyPreparedAttachment(ctx, profile, token, 1, plan.VaultID, a); err != nil {
 			return progress, err
 		}
 		progress.Attachments++
@@ -358,15 +358,15 @@ func (s *VaultService) ApplyRestore(ctx context.Context, profile account.Profile
 
 // All callers authenticate the complete prepared file before reaching this
 // shared two-phase writer. Never regenerate IDs or idempotency keys on retry.
-func (s *VaultService) applyPreparedAttachment(ctx context.Context, profile account.Profile, token, vaultID string, a RestoreAttachment) error {
-	return s.applyPreparedAttachmentRevision(ctx, profile, token, vaultID, a, 1)
+func (s *VaultService) applyPreparedAttachment(ctx context.Context, profile account.Profile, token string, generation int, vaultID string, a RestoreAttachment) error {
+	return s.applyPreparedAttachmentRevision(ctx, profile, token, generation, vaultID, a, 1)
 }
 
-func (s *VaultService) applyPreparedAttachmentRevision(ctx context.Context, profile account.Profile, token, vaultID string, a RestoreAttachment, revision uint64) error {
+func (s *VaultService) applyPreparedAttachmentRevision(ctx context.Context, profile account.Profile, token string, generation int, vaultID string, a RestoreAttachment, revision uint64) error {
 	path := "/v1/vaults/" + vaultID + "/items/" + a.ItemID + "/attachments/" + a.ID
 	body := map[string]any{"revision": revision, "metadataEnvelope": base64.RawURLEncoding.EncodeToString(a.Metadata), "ciphertextLength": len(a.Ciphertext), "ciphertextSha256": a.SHA256}
 	var stored encryptedAttachment
-	if err := s.restoreJSON(ctx, profile, token, path, a.ReserveKey, body, &stored); err != nil {
+	if err := s.restoreJSON(ctx, profile, token, generation, path, a.ReserveKey, body, &stored); err != nil {
 		return err
 	}
 	if !matchesPreparedFileRevision(stored, a, vaultID, revision) {
@@ -388,6 +388,7 @@ func (s *VaultService) applyPreparedAttachmentRevision(ctx context.Context, prof
 	request.Header.Set("Accept", "application/json")
 	request.Header.Set("Idempotency-Key", a.UploadKey)
 	request.Header.Set("X-C6S-Attachment-Revision", strconv.FormatUint(revision, 10))
+	nameKeys(request, generation)
 	if err := s.sendJSON(request, &stored); err != nil {
 		return err
 	}
@@ -406,7 +407,7 @@ func matchesPreparedFileRevision(stored encryptedAttachment, a RestoreAttachment
 		stored.MetadataEnvelope == base64.RawURLEncoding.EncodeToString(a.Metadata) && stored.CiphertextLength == int64(len(a.Ciphertext)) && stored.CiphertextSHA256 == a.SHA256
 }
 
-func (s *VaultService) restoreJSON(ctx context.Context, profile account.Profile, token, path, key string, body, result any) error {
+func (s *VaultService) restoreJSON(ctx context.Context, profile account.Profile, token string, generation int, path, key string, body, result any) error {
 	if err := validateInputs(profile, token, s.now()); err != nil {
 		return err
 	}
@@ -423,6 +424,7 @@ func (s *VaultService) restoreJSON(ctx context.Context, profile account.Profile,
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json")
 	request.Header.Set("Idempotency-Key", key)
+	nameKeys(request, generation)
 	return s.sendJSON(request, result)
 }
 

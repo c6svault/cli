@@ -191,7 +191,7 @@ func (s *VaultService) ApplyAttachmentPolicy(ctx context.Context, profile accoun
 	if !base && !replacement {
 		return AttachmentPolicyResult{}, ErrRestoreConflict
 	}
-	if err := s.applyPreparedAttachmentRevision(ctx, profile, token, plan.VaultID, a, revision); err != nil {
+	if err := s.applyPreparedAttachmentRevision(ctx, profile, token, 1, plan.VaultID, a, revision); err != nil {
 		return AttachmentPolicyResult{}, err
 	}
 	return AttachmentPolicyResult{AttachmentUploadResult: AttachmentUploadResult{ID: a.ID, ItemID: a.ItemID,

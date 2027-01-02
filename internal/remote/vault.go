@@ -46,6 +46,8 @@ type VaultConnection struct {
 	UpdatedAt time.Time `json:"updatedAt,omitempty"`
 	// Rootless means this CLI holds no key that opens or writes item values.
 	Rootless bool `json:"rootless"`
+	// Generation is that of the vault's keys (RFC 0039) which this CLI holds.
+	Generation int `json:"-"`
 }
 
 type vaultState struct {
@@ -158,6 +160,12 @@ type AttachmentMetadata struct {
 }
 
 func (s *VaultService) Attachments(ctx context.Context, profile account.Profile, accessToken, itemID string) ([]AttachmentMetadata, error) {
+	return withCurrentKeys(ctx, s, profile, accessToken, func() ([]AttachmentMetadata, error) {
+		return s.attachments(ctx, profile, accessToken, itemID)
+	})
+}
+
+func (s *VaultService) attachments(ctx context.Context, profile account.Profile, accessToken, itemID string) ([]AttachmentMetadata, error) {
 	if err := validateInputs(profile, accessToken, s.now()); err != nil {
 		return nil, err
 	}
@@ -192,6 +200,7 @@ func (s *VaultService) Attachments(ctx context.Context, profile account.Profile,
 		request.URL.RawQuery = query.Encode()
 		request.Header.Set("Authorization", "Bearer "+accessToken)
 		request.Header.Set("Accept", "application/json")
+		nameKeys(request, connection.Generation)
 		var page encryptedAttachmentPage
 		if err := s.sendJSON(request, &page); err != nil {
 			return nil, err
@@ -456,7 +465,11 @@ func (s *VaultService) Status(profileID string) (VaultConnection, error) {
 	if err != nil || len(key) != length {
 		return VaultConnection{}, errors.New("approved vault key is unavailable")
 	}
-	return VaultConnection{Connected: true, VaultID: state.VaultID, DeviceID: state.DeviceID, UpdatedAt: state.UpdatedAt, Rootless: rootless}, nil
+	hybrid, err := s.loadHybridState(profileID, state.DeviceID)
+	if err != nil {
+		return VaultConnection{}, err
+	}
+	return VaultConnection{Connected: true, VaultID: state.VaultID, DeviceID: state.DeviceID, UpdatedAt: state.UpdatedAt, Rootless: rootless, Generation: hybrid.Generation}, nil
 }
 
 // Forget removes the server connection metadata and the device-bound wrapped
@@ -488,7 +501,7 @@ func (s *VaultService) Items(ctx context.Context, profile account.Profile, acces
 	if errors.As(err, &undecrypted) {
 		// After a conversion this CLI gets keys that open no values.
 		if connection, statusErr := s.Status(profile.ID); statusErr == nil {
-			if followed, followErr := s.followConversion(ctx, profile, accessToken, connection); followErr != nil {
+			if followed, followErr := s.followKeys(ctx, profile, accessToken, connection); followErr != nil {
 				return nil, followErr
 			} else if followed {
 				return nil, ErrRootless
@@ -539,7 +552,7 @@ func (s *VaultService) RequestItems(ctx context.Context, profile account.Profile
 	if err != nil {
 		return nil, err
 	}
-	values, err := s.allEncryptedItems(ctx, endpointValue, accessToken)
+	values, err := s.allEncryptedItems(ctx, endpointValue, accessToken, connection.Generation)
 	if err != nil {
 		return nil, err
 	}
@@ -624,7 +637,7 @@ func (s *VaultService) Snapshot(ctx context.Context, profile account.Profile, ac
 	if err != nil {
 		return VaultSnapshot{}, err
 	}
-	values, err := s.allEncryptedItems(ctx, endpointValue, accessToken)
+	values, err := s.allEncryptedItems(ctx, endpointValue, accessToken, connection.Generation)
 	if err != nil {
 		return VaultSnapshot{}, err
 	}
@@ -666,7 +679,7 @@ func (s *VaultService) Snapshot(ctx context.Context, profile account.Profile, ac
 	return VaultSnapshot{Connection: connection, Items: items, Tombstones: tombstones}, nil
 }
 
-func (s *VaultService) allEncryptedItems(ctx context.Context, url, token string) ([]encryptedItem, error) {
+func (s *VaultService) allEncryptedItems(ctx context.Context, url, token string, generation int) ([]encryptedItem, error) {
 	var values []encryptedItem
 	cursor := ""
 	seenCursors, seenIDs := map[string]bool{}, map[string]bool{}
@@ -681,6 +694,7 @@ func (s *VaultService) allEncryptedItems(ctx context.Context, url, token string)
 		request.URL.RawQuery = query.Encode()
 		request.Header.Set("Authorization", "Bearer "+token)
 		request.Header.Set("Accept", "application/json")
+		nameKeys(request, generation)
 		var page encryptedItemPage
 		if err := s.sendJSON(request, &page); err != nil {
 			return nil, err
@@ -744,10 +758,10 @@ func (s *VaultService) put(ctx context.Context, profile account.Profile, accessT
 	if err != nil {
 		return errors.New("seal remote typed item")
 	}
-	return s.putEnvelopes(ctx, profile, accessToken, connection.VaultID, item, metadata, secret)
+	return s.putEnvelopes(ctx, profile, accessToken, connection, item, metadata, secret)
 }
 
-func (s *VaultService) putEnvelopes(ctx context.Context, profile account.Profile, accessToken, vaultID string, item typedvault.Item, metadata, secret []byte) error {
+func (s *VaultService) putEnvelopes(ctx context.Context, profile account.Profile, accessToken string, connection VaultConnection, item typedvault.Item, metadata, secret []byte) error {
 	body, err := json.Marshal(map[string]any{
 		"revision": item.Revision, "metadataEnvelope": base64.RawURLEncoding.EncodeToString(metadata),
 		"secretEnvelope": base64.RawURLEncoding.EncodeToString(secret),
@@ -755,7 +769,7 @@ func (s *VaultService) putEnvelopes(ctx context.Context, profile account.Profile
 	if err != nil {
 		return ErrInvalidResponse
 	}
-	endpointValue, err := endpoint(profile.Server, "/v1/vaults/"+vaultID+"/items/"+item.ID)
+	endpointValue, err := endpoint(profile.Server, "/v1/vaults/"+connection.VaultID+"/items/"+item.ID)
 	if err != nil {
 		return err
 	}
@@ -763,6 +777,7 @@ func (s *VaultService) putEnvelopes(ctx context.Context, profile account.Profile
 	request.Header.Set("Authorization", "Bearer "+accessToken)
 	request.Header.Set("Accept", "application/json")
 	request.Header.Set("Content-Type", "application/json")
+	nameKeys(request, connection.Generation)
 	idempotency, err := randomToken(s.random)
 	if err != nil {
 		return err
@@ -772,7 +787,7 @@ func (s *VaultService) putEnvelopes(ctx context.Context, profile account.Profile
 	if err := s.sendJSON(request, &stored); err != nil {
 		return err
 	}
-	if stored.ID != item.ID || stored.VaultID != vaultID || stored.Revision != item.Revision ||
+	if stored.ID != item.ID || stored.VaultID != connection.VaultID || stored.Revision != item.Revision ||
 		stored.Deleted || stored.MetadataEnvelope == nil || stored.SecretEnvelope == nil {
 		return ErrInvalidResponse
 	}
@@ -816,13 +831,17 @@ type resolvedAttachment struct {
 	metadataEnvelope []byte
 	ciphertextLength int64
 	ciphertextSHA256 string
+	// generation is that of the Personal vault's keys.
+	generation int
 }
 
 func (s *VaultService) findReferencedAttachment(ctx context.Context, profile account.Profile, accessToken string, reference actionintent.AttachmentReference) (resolvedAttachment, error) {
 	if reference.Vault != nil {
 		return s.findOrganizationAttachment(ctx, profile, accessToken, reference)
 	}
-	return s.findAttachment(ctx, profile, accessToken, reference.ItemID, reference.AttachmentID, reference.Revision)
+	return withCurrentKeys(ctx, s, profile, accessToken, func() (resolvedAttachment, error) {
+		return s.findAttachment(ctx, profile, accessToken, reference.ItemID, reference.AttachmentID, reference.Revision)
+	})
 }
 
 func (s *VaultService) findAttachment(ctx context.Context, profile account.Profile, accessToken, itemID, attachmentID string, revision uint64) (resolvedAttachment, error) {
@@ -853,8 +872,11 @@ func (s *VaultService) findAttachment(ctx context.Context, profile account.Profi
 		request.URL.RawQuery = query.Encode()
 		request.Header.Set("Authorization", "Bearer "+accessToken)
 		request.Header.Set("Accept", "application/json")
+		nameKeys(request, connection.Generation)
 		var page encryptedAttachmentPage
-		if err := s.sendJSON(request, &page); err != nil {
+		if err := s.sendJSON(request, &page); keysChanged(err) {
+			return resolvedAttachment{}, err
+		} else if err != nil {
 			return resolvedAttachment{}, errors.New("read encrypted attachment metadata")
 		}
 		for index := range page.Items {
@@ -888,7 +910,7 @@ func (s *VaultService) findAttachment(ctx context.Context, profile account.Profi
 	attachmentContext := attachmentcrypto.Context{OrganizationID: profile.OrganizationID, VaultID: connection.VaultID,
 		ItemID: itemID, AttachmentID: attachmentID, Revision: revision}
 	return resolvedAttachment{context: attachmentContext, metadataEnvelope: metadataEnvelope,
-		ciphertextLength: found.CiphertextLength, ciphertextSHA256: strings.ToLower(found.CiphertextSHA256)}, nil
+		ciphertextLength: found.CiphertextLength, ciphertextSHA256: strings.ToLower(found.CiphertextSHA256), generation: connection.Generation}, nil
 }
 
 // prepareAttachment serves explicit owner backup and policy resealing. It never
@@ -928,6 +950,9 @@ func (s *VaultService) downloadAttachment(ctx context.Context, profile account.P
 	contentRequest.URL.RawQuery = query
 	contentRequest.Header.Set("Authorization", "Bearer "+accessToken)
 	contentRequest.Header.Set("Accept", "application/octet-stream")
+	if !shared {
+		nameKeys(contentRequest, attachment.generation)
+	}
 	response, err := s.http.Do(contentRequest)
 	if err != nil {
 		return nil, ErrRemoteRejected
@@ -965,6 +990,13 @@ func (s *VaultService) DeleteAttachment(ctx context.Context, profile account.Pro
 
 // deleteRevision needs no vault key, so a CLI without the vault root can use it too.
 func (s *VaultService) deleteRevision(ctx context.Context, profile account.Profile, accessToken, path string, expectedRevision uint64) error {
+	_, err := withCurrentKeys(ctx, s, profile, accessToken, func() (struct{}, error) {
+		return struct{}{}, s.deleteCurrentRevision(ctx, profile, accessToken, path, expectedRevision)
+	})
+	return err
+}
+
+func (s *VaultService) deleteCurrentRevision(ctx context.Context, profile account.Profile, accessToken, path string, expectedRevision uint64) error {
 	if err := validateInputs(profile, accessToken, s.now()); err != nil {
 		return err
 	}
@@ -987,25 +1019,17 @@ func (s *VaultService) deleteRevision(ctx context.Context, profile account.Profi
 	query.Set("expected_revision", fmt.Sprintf("%d", expectedRevision))
 	request.URL.RawQuery = query.Encode()
 	request.Header.Set("Authorization", "Bearer "+accessToken)
+	nameKeys(request, connection.Generation)
 	idempotency, err := randomToken(s.random)
 	if err != nil {
 		return err
 	}
 	request.Header.Set("Idempotency-Key", idempotency)
-	response, err := s.http.Do(request)
-	if err != nil {
-		return ErrRemoteRejected
-	}
-	defer response.Body.Close()
-	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, maximumVaultResponse))
-	if response.StatusCode == http.StatusUnauthorized {
-		return ErrSessionExpired
-	}
-	if response.StatusCode == http.StatusForbidden {
-		return ErrApprovalRequired
-	}
-	if response.StatusCode < 200 || response.StatusCode > 299 {
-		return &Rejection{StatusCode: response.StatusCode}
+	if err := s.sendJSON(request, noContent{}); err != nil {
+		if errors.Is(err, endpointpolicy.ErrTransport) {
+			return ErrRemoteRejected
+		}
+		return err
 	}
 	return nil
 }

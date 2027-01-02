@@ -11,6 +11,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/c6svault/cli/internal/hybriddevice"
 )
 
 type entryVector struct {
@@ -199,6 +201,42 @@ func TestDecodeValuesRejectsMalformedFrames(t *testing.T) {
 	} {
 		if _, err := DecodeValues(bad); err == nil {
 			t.Errorf("%s was accepted", name)
+		}
+	}
+}
+
+// RFC 0039: another generation is the same vault with other keys.
+func TestKeyChangeVector(t *testing.T) {
+	data, err := os.ReadFile("testdata/key-change-v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var changes struct {
+		FieldID     string
+		Generations []struct {
+			VaultPrivateKeyHex, PhoneChannelKeyHex, CLIChannelKeyHex, ConfirmationKeyHex, PublishedKeyHex, RecordHex string
+		}
+	}
+	if err := json.Unmarshal(data, &changes); err != nil || len(changes.Generations) != 2 {
+		t.Fatal(err)
+	}
+	v := load(t)
+	earlier, field := v.CLIChannelKeyHex, v.Fields[1]
+	for _, keys := range changes.Generations {
+		if value, err := hybriddevice.ConversionValue(unhex(t, earlier)); err != nil || !bytes.Equal(value, unhex(t, keys.ConfirmationKeyHex)) {
+			t.Fatal("the value that proves the next keys differs", err)
+		}
+		earlier, v.VaultPrivateKeyHex = keys.CLIChannelKeyHex, keys.VaultPrivateKeyHex
+		if field.ID != changes.FieldID || len(open(t, v, unhex(t, keys.PhoneChannelKeyHex), fieldDomain, field.ID, v.PhoneDeviceID, unhex(t, keys.RecordHex))) == 0 {
+			t.Fatal("the record of the phone differs")
+		}
+		writer, err := NewWriter(unhex(t, keys.CLIChannelKeyHex), unhex(t, keys.PublishedKeyHex), v.OrganizationID, v.VaultID, v.CLIDeviceID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		record, err := writer.SealFile(v.ItemID, v.AttachmentID, []byte("{}"), rand.Reader)
+		if err != nil || !bytes.Equal(open(t, v, unhex(t, keys.CLIChannelKeyHex), fileDomain, v.AttachmentID, v.CLIDeviceID, record), padded("{}")) {
+			t.Fatal("the CLI wrote with other keys", err)
 		}
 	}
 }

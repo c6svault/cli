@@ -28,6 +28,8 @@ type directWriter struct {
 	metadataKey []byte
 	// fields replaces sender and key in a converted vault (RFC 0025).
 	fields *secretfields.Writer
+	// connection names the vault and the generation of its keys.
+	connection VaultConnection
 }
 
 func (w directWriter) sealFile(attachment attachmentcrypto.Context, payload []byte, random io.Reader) ([]byte, error) {
@@ -38,6 +40,10 @@ func (w directWriter) sealFile(attachment attachmentcrypto.Context, payload []by
 }
 
 func (s *VaultService) directWriter(ctx context.Context, profile account.Profile, token string) (directWriter, error) {
+	return withCurrentKeys(ctx, s, profile, token, func() (directWriter, error) { return s.openWriter(ctx, profile, token) })
+}
+
+func (s *VaultService) openWriter(ctx context.Context, profile account.Profile, token string) (directWriter, error) {
 	if err := validateInputs(profile, token, s.now()); err != nil {
 		return directWriter{}, err
 	}
@@ -58,6 +64,7 @@ func (s *VaultService) directWriter(ctx context.Context, profile account.Profile
 	request, _ := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	request.Header.Set("Authorization", "Bearer "+token)
 	request.Header.Set("Accept", "application/json")
+	nameKeys(request, connection.Generation)
 	var page struct {
 		Items []struct {
 			DeviceID string `json:"deviceId"`
@@ -85,15 +92,18 @@ func (s *VaultService) directWriter(ctx context.Context, profile account.Profile
 		return directWriter{}, ErrNoWriteKey
 	}
 	converted := secretfields.IsPublishedKey(published)
-	if converted {
-		// The key of a converted vault is sealed under this CLI's new channel key.
-		if _, err := s.followConversion(ctx, profile, token, connection); err != nil {
-			return directWriter{}, err
-		}
-	}
 	state, err := s.loadHybridState(profile.ID, connection.DeviceID)
 	if err != nil {
 		return directWriter{}, err
+	}
+	if converted && state.Format == formatOriginal {
+		// The key of a converted vault is sealed under this CLI's new channel key.
+		if _, err := s.followKeys(ctx, profile, token, connection); err != nil {
+			return directWriter{}, err
+		}
+		if state, err = s.loadHybridState(profile.ID, connection.DeviceID); err != nil {
+			return directWriter{}, err
+		}
 	}
 	if converted != (state.Format == formatSealedFields) {
 		return directWriter{}, ErrNoWriteKey
@@ -103,7 +113,7 @@ func (s *VaultService) directWriter(ctx context.Context, profile account.Profile
 		return directWriter{}, err
 	}
 	writer := directWriter{sender: directwrite.Sender{OrganizationID: profile.OrganizationID, VaultID: connection.VaultID,
-		DeviceID: connection.DeviceID, ChannelKey: bundle.ChannelKey}, metadataKey: bundle.MetadataKey}
+		DeviceID: connection.DeviceID, ChannelKey: bundle.ChannelKey}, metadataKey: bundle.MetadataKey, connection: connection}
 	if converted {
 		writer.fields, err = secretfields.NewWriter(bundle.ChannelKey, published, profile.OrganizationID, connection.VaultID, connection.DeviceID)
 	} else {
@@ -148,7 +158,7 @@ func (s *VaultService) ApplyChanges(ctx context.Context, profile account.Profile
 		if change.Op == "create" {
 			continue
 		}
-		heads, err := s.allEncryptedItems(ctx, url, token)
+		heads, err := s.allEncryptedItems(ctx, url, token, writer.connection.Generation)
 		if err != nil {
 			return 0, err
 		}
@@ -177,7 +187,7 @@ func (s *VaultService) ApplyChanges(ctx context.Context, profile account.Profile
 		}
 	}
 	for index, item := range sealed {
-		if err := s.putEnvelopes(ctx, profile, token, writer.sender.VaultID, typedvault.Item{ID: changes[index].ItemID, Revision: item.Revision}, item.MetadataEnvelope, item.Values); err != nil {
+		if err := s.putEnvelopes(ctx, profile, token, writer.connection, typedvault.Item{ID: changes[index].ItemID, Revision: item.Revision}, item.MetadataEnvelope, item.Values); err != nil {
 			var rejected *Rejection
 			if index == 0 && errors.As(err, &rejected) && rejected.StatusCode == http.StatusForbidden {
 				return 0, ErrNoWriteKey
@@ -208,7 +218,7 @@ func (s *VaultService) PutDirect(ctx context.Context, profile account.Profile, t
 		if err != nil {
 			return index, errors.New("seal remote typed item")
 		}
-		if err := s.putEnvelopes(ctx, profile, token, writer.sender.VaultID, item, metadata, secret); err != nil {
+		if err := s.putEnvelopes(ctx, profile, token, writer.connection, item, metadata, secret); err != nil {
 			var rejected *Rejection
 			if index == 0 && errors.As(err, &rejected) && rejected.StatusCode == http.StatusForbidden {
 				return 0, ErrNoWriteKey
