@@ -8,12 +8,14 @@
 3. [release.yml](../.github/workflows/release.yml) tests the tag and builds the Linux
    package without any key. Then it waits for an approval of the `release` environment.
 4. After the approval it builds, signs and notarizes the macOS packages, signs the Linux
-   checksums, attests every file, publishes the GitHub release and updates the Homebrew
-   formula.
+   checksums, attests every file, publishes the GitHub release and pushes the Homebrew
+   formula to a branch of the tap. The tap's
+   [workflow](https://github.com/c6svault/homebrew-tap/blob/main/.github/workflows/cli-release.yml)
+   checks it and merges it through a pull request, and the release waits for that.
 
 Nothing is public before the "Publish the GitHub release" step. If a step before it fails,
-run the failed job again. If only the Homebrew step fails, correct the formula in the tap by
-hand. Never move a published tag: release a new version.
+run the failed job again. If only the Homebrew step fails, run the tap's workflow
+again or open the pull request for its `cli-release/` branch by hand. Never move a published tag: release a new version.
 
 ## Keys
 
