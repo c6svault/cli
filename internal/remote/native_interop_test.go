@@ -313,7 +313,12 @@ func TestNativeHybridInteropCLI(t *testing.T) {
 		if err != nil {
 			return err
 		}
+		collected := 0
 		for _, request := range requests {
+			if !slices.ContainsFunc(asked, func(own ActionRequest) bool { return own.ID == request.ID }) {
+				continue
+			}
+			collected++
 			intent, err := actions.Open(profile, request)
 			if err != nil {
 				return err
@@ -348,7 +353,7 @@ func TestNativeHybridInteropCLI(t *testing.T) {
 				answer[name] = file.PlaintextSHA256
 			}
 		}
-		if len(requests) != len(asked) {
+		if collected != len(asked) {
 			return errors.New("a request is missing")
 		}
 		close(done)
