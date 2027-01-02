@@ -215,6 +215,33 @@ func TestApprovalWaitStopsAtOnceWhenSignedOut(t *testing.T) {
 	}
 }
 
+// unsavedMetadata fails once after the renewed session is stored.
+type unsavedMetadata struct {
+	*account.RefreshingStore
+	failed bool
+}
+
+func (s *unsavedMetadata) Get(id string) ([]byte, error) {
+	token, err := s.RefreshingStore.Get(id)
+	if err == nil && !s.failed {
+		s.failed = true
+		return nil, account.ErrSessionMetadataUnavailable
+	}
+	return token, err
+}
+
+func TestApprovalWaitRetriesWhenSessionMetadataWasNotSaved(t *testing.T) {
+	f := newSessionFixture(t)
+	f.renewElsewhere(t)
+	var sleeps []time.Duration
+	old := strings.Repeat("A", 43)
+	session := newSessionRenewal(f.profiles, &unsavedMetadata{RefreshingStore: f.tokens}, f.profile, old)
+	_, _, diagnostic := awaitActionDecision(context.Background(), approvalWaitID, f.profile, old, renewingActions{f.actions, session}, instantApprovalRuntime(t, &sleeps))
+	if diagnostic != nil || len(sleeps) != 1 {
+		t.Fatalf("wait = %+v after %d sleeps", diagnostic, len(sleeps))
+	}
+}
+
 // replacedSession refuses the first token of a command, from the chosen call on.
 type replacedSession struct {
 	remoteActionService

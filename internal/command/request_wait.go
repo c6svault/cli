@@ -199,6 +199,10 @@ func classifyApprovalReadError(err error) (code string, retry bool, retryAfter t
 	if errors.Is(err, account.ErrSessionRefreshUnavailable) {
 		return "request_wait_service_unavailable", true, 0
 	}
+	// The renewed session is stored, and only its end time could not be saved.
+	if errors.Is(err, account.ErrSessionMetadataUnavailable) {
+		return "request_wait_read_failed", true, 0
+	}
 	if errors.Is(err, remote.ErrNotRegistered) {
 		return "request_wait_not_connected", false, 0
 	}

@@ -32,7 +32,7 @@ func (s *sessionRenewal) renew() error {
 	credential, err := s.tokens.Get(s.profile.ID)
 	if err != nil {
 		var access *keystore.AccessError
-		if errors.Is(err, account.ErrSessionRefreshUnavailable) || errors.As(err, &access) {
+		if errors.Is(err, account.ErrSessionRefreshUnavailable) || errors.Is(err, account.ErrSessionMetadataUnavailable) || errors.As(err, &access) {
 			return err
 		}
 		return remote.ErrSessionExpired
