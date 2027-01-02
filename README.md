@@ -10,7 +10,7 @@ It works with the hosted c6s service, which is operated separately.
 On a Mac with Apple Silicon and macOS 14 or later:
 
 ```sh
-brew install c6svault/tap/c6s-cli
+brew install c6svault/tap/c6s
 ```
 
 Or without Homebrew, into `~/.local/bin`:

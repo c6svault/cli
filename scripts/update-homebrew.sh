@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Commit the new version to the Homebrew tap with a deploy key that can write only there.
+# Push the new version to a branch of the Homebrew tap with a deploy key that can write only
+# there. The tap's own workflow opens the pull request and merges it after its check.
 set -euo pipefail
 [[ $# == 2 && -f $2 ]] || { echo 'usage: update-homebrew.sh <version> <checksums.txt>' >&2; exit 64; }
 : "${HOMEBREW_TAP_DEPLOY_KEY:?}" "${HOMEBREW_TAP:?}"
@@ -20,5 +21,17 @@ if git diff --quiet; then
 fi
 git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
   commit -qam "release: update $formula to $1"
-git push -q origin HEAD
-echo "updated $formula to $1"
+branch="cli-release/${formula%.rb}-$1"
+# A second run of the release replaces its own branch.
+git push -q --force origin "HEAD:refs/heads/$branch"
+echo "pushed $branch, waiting for the tap to merge it"
+for _ in $(seq 60); do
+  sleep 15
+  git fetch -q --depth 1 origin main
+  if git diff --quiet HEAD FETCH_HEAD -- "Formula/$formula"; then
+    echo "updated $formula to $1"
+    exit 0
+  fi
+done
+echo "the tap did not merge $branch: see https://github.com/$HOMEBREW_TAP/actions" >&2
+exit 1
