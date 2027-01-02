@@ -263,6 +263,7 @@ nothing runs, no value is used, and you need a new request:
 
 An update of the program while the request waits has the same effect. Use `--cwd` when an
 argument is a relative path, because a different working directory means different files.
+A program that you may run but not read can't be used, such as `/usr/bin/sudo` on a Mac.
 Libraries, modules and programs that are started later are not checked, and neither is input
 data such as configuration or SQL. The system opens the program by its path right after the
 check, so this doesn't stop someone who already controls your account.

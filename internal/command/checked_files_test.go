@@ -52,6 +52,8 @@ func TestCheckedFilesFindsProgramsAndScripts(t *testing.T) {
 	writeTestFile(t, at("deploy.sh"), "true", 0o600)
 	writeTestFile(t, at("sub/release"), "#!/bin/sh\n", 0o600)
 	writeTestFile(t, at("plain"), "true", 0o600)
+	writeTestFile(t, at("my release.sh"), "true", 0o600)
+	writeTestFile(t, at("other/node"), "another node", 0o700)
 	writeTestFile(t, at("data.sql"), "select 1", 0o600)
 	t.Setenv("PATH", at("bin"))
 
@@ -68,6 +70,10 @@ func TestCheckedFilesFindsProgramsAndScripts(t *testing.T) {
 		"interpreted name":           {at("bin/bash"), []string{"-e", "plain", "data.sql"}, []string{"bin/bash", "plain"}},
 		"data is left out":           {at("tool"), []string{"plain", "data.sql", "-f=data.sql"}, []string{"tool", "bin/bash"}},
 		"shell text":                 {at("bin/bash"), []string{"-c", "./tool && (cd sub; ./release) > data.sql"}, []string{"bin/bash", "tool", "sub/release"}},
+		"quoted path in shell text":  {at("bin/bash"), []string{"-c", `'./my release.sh' "a b" && ./my\ release.sh`}, []string{"bin/bash", "my release.sh"}},
+		"sourced in shell text":      {at("bin/bash"), []string{"-c", ". ./plain; python3 data.sql"}, []string{"bin/bash", "plain", "data.sql"}},
+		"shell text in shell text":   {at("bin/bash"), []string{"-c", "cd sub && sh -c './release now'"}, []string{"bin/bash", "sub/release"}},
+		"env with its own PATH":      {"/usr/bin/env", []string{"PATH=other", "node"}, []string{"/usr/bin/env", "other/node"}},
 		"text for another program":   {at("bin/node"), []string{"-e", "run ./deploy.sh now"}, []string{"bin/node"}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -87,6 +93,12 @@ func TestCheckedFilesFindsProgramsAndScripts(t *testing.T) {
 	}
 	if _, err := checkedFiles(actionintent.Process{Executable: at("missing")}); err == nil {
 		t.Fatal("accepted a missing program")
+	}
+	if os.Getuid() != 0 {
+		writeTestFile(t, at("unreadable"), "true", 0o300)
+		if _, err := checkedFiles(actionintent.Process{Executable: at("unreadable")}); err == nil {
+			t.Fatal("accepted a program that can't be read")
+		}
 	}
 }
 

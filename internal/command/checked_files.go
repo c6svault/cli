@@ -7,9 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -66,7 +64,7 @@ func confirmCheckedFiles(process actionintent.Process) error {
 }
 
 // checkedFiles returns the program, its interpreter and every script that the arguments name.
-// It leaves out what this user may run but not read. The result is never nil without an error.
+// A file that can't be read is an error, because nobody could tell whether it changed.
 func checkedFiles(process actionintent.Process) ([]actionintent.CheckedFile, error) {
 	directory := process.WorkingDirectory
 	if directory == "" {
@@ -80,7 +78,7 @@ func checkedFiles(process actionintent.Process) ([]actionintent.CheckedFile, err
 		}
 		directory = current
 	}
-	found := fileFinder{directory: directory, files: []actionintent.CheckedFile{}}
+	found := fileFinder{directory: directory}
 	if info, err := os.Stat(process.Executable); err != nil || !info.Mode().IsRegular() {
 		return nil, errProgramUnavailable
 	}
@@ -108,11 +106,15 @@ func (f *fileFinder) program(path string, arguments []string, depth int) {
 	}
 	name := filepath.Base(path)
 	if name == "env" && depth < 4 {
+		search := os.Getenv("PATH")
 		for index, argument := range arguments {
+			if value, ok := strings.CutPrefix(argument, "PATH="); ok {
+				search = value
+			}
 			if strings.HasPrefix(argument, "-") || assignment.MatchString(argument) {
 				continue
 			}
-			if started, ok := f.lookUp(argument); ok {
+			if started, ok := f.lookUp(argument, search); ok {
 				f.program(started, arguments[index+1:], depth+1)
 				return
 			}
@@ -125,7 +127,7 @@ func (f *fileFinder) program(path string, arguments []string, depth int) {
 		} else if _, value, ok := strings.Cut(argument, "="); ok && f.isScript(value, false) {
 			f.add(f.resolve(f.directory, value))
 		} else if shellName.MatchString(name) && strings.ContainsAny(argument, " \t\n;&|()") {
-			f.shellText(argument)
+			f.shellText(argument, 0)
 		}
 		if !strings.HasPrefix(argument, "-") {
 			interprets = false
@@ -133,32 +135,80 @@ func (f *fileFinder) program(path string, arguments []string, depth int) {
 	}
 }
 
-// shellText finds scripts named in a command line for a shell. It follows `cd`, and doesn't
-// expand anything else.
-func (f *fileFinder) shellText(text string) {
-	words := strings.FieldsFunc(text, func(r rune) bool { return strings.ContainsRune(" \t\r\n;&|()<>`\"'", r) })
+// shellText finds scripts named in a command line for a shell. It follows quotes and `cd`, and
+// doesn't expand anything else.
+func (f *fileFinder) shellText(text string, depth int) {
+	words := shellWords(text)
 	directory := f.directory
 	for index, word := range words {
-		if index > 0 && words[index-1] == "cd" {
+		previous := ""
+		if index > 0 {
+			previous = words[index-1]
+		}
+		if previous == "cd" {
 			directory = f.resolve(directory, word)
-		} else if path := f.resolve(directory, word); isScriptFile(path, false) {
+			continue
+		}
+		reads := previous == "." || previous == "source" || interpreterName.MatchString(filepath.Base(previous))
+		if path := f.resolve(directory, word); isScriptFile(path, reads) {
 			f.add(path)
+		} else if depth < 4 && strings.ContainsAny(word, " \t\n;&|()") {
+			// A command line inside this one, such as bash -c "...".
+			inner := fileFinder{directory: directory, files: f.files, err: f.err}
+			inner.shellText(word, depth+1)
+			f.files, f.err = inner.files, inner.err
 		}
 	}
 }
 
-// lookUp resolves a name as env does: through PATH, or from the working directory if it has a slash.
-func (f *fileFinder) lookUp(name string) (string, bool) {
-	path := f.resolve(f.directory, name)
-	if !strings.ContainsRune(name, '/') {
-		found, err := exec.LookPath(name)
-		if err != nil {
-			return "", false
+// shellWords splits like a shell, as far as finding file names needs it.
+func shellWords(text string) []string {
+	var words []string
+	var word strings.Builder
+	var quote rune
+	escaped, started := false, false
+	for _, r := range text {
+		switch {
+		case escaped:
+			escaped = false
+			word.WriteRune(r)
+		case r == '\\' && quote != '\'':
+			escaped, started = true, true
+		case quote != 0 && r == quote:
+			quote = 0
+		case quote == 0 && (r == '"' || r == '\''):
+			quote, started = r, true
+		case quote == 0 && strings.ContainsRune(" \t\r\n;&|()<>`", r):
+			if started {
+				words = append(words, word.String())
+				word.Reset()
+				started = false
+			}
+		default:
+			started = true
+			word.WriteRune(r)
 		}
-		path = f.resolve(f.directory, found)
 	}
-	info, err := os.Stat(path)
-	return path, err == nil && info.Mode().IsRegular()
+	if started {
+		words = append(words, word.String())
+	}
+	return words
+}
+
+// lookUp resolves a name as env does: through PATH, or from the working directory if it has a slash.
+func (f *fileFinder) lookUp(name, search string) (string, bool) {
+	if strings.ContainsRune(name, '/') {
+		path := f.resolve(f.directory, name)
+		info, err := os.Stat(path)
+		return path, err == nil && info.Mode().IsRegular()
+	}
+	for _, directory := range filepath.SplitList(search) {
+		path := filepath.Join(f.resolve(f.directory, directory), name)
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0o111 != 0 {
+			return path, true
+		}
+	}
+	return "", false
 }
 
 func (f *fileFinder) resolve(directory, path string) string {
@@ -197,9 +247,6 @@ func (f *fileFinder) add(path string) []byte {
 		return nil
 	}
 	file, err := os.Open(path)
-	if errors.Is(err, fs.ErrPermission) {
-		return nil
-	}
 	if err != nil {
 		f.err = err
 		return nil
