@@ -173,5 +173,5 @@ func validNativeDevice(device Device) bool {
 }
 
 func validNativeDeviceKind(kind string) bool {
-	return kind == "ios" || kind == "macos" || kind == "windows"
+	return kind == "ios" || kind == "android" || kind == "macos" || kind == "windows"
 }
