@@ -148,6 +148,7 @@ func runOTPSession(args []string, stdout, stderr io.Writer, profiles *account.Fi
 		return 1
 	}
 	defer clear(token)
+	actions = renewingActions{actions, newSessionRenewal(profiles, tokens, profile, string(token))}
 	ctx, stop := processcontrol.NotifyContext(context.Background())
 	defer stop()
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)

@@ -195,6 +195,10 @@ func classifyApprovalReadError(err error) (code string, retry bool, retryAfter t
 	if errors.Is(err, remote.ErrSessionExpired) {
 		return "request_wait_authentication_required", false, 0
 	}
+	// The session may still be good; only its renewal did not get through.
+	if errors.Is(err, account.ErrSessionRefreshUnavailable) {
+		return "request_wait_service_unavailable", true, 0
+	}
 	if errors.Is(err, remote.ErrNotRegistered) {
 		return "request_wait_not_connected", false, 0
 	}

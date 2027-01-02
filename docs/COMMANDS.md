@@ -466,6 +466,9 @@ when the grant TTL ends. Request review expiry does not shorten a grant that was
 issued just before that boundary.
 `request wait` polls with bounded backoff until approval, rejection, expiry, or the
 local timeout; `request wait --execute` then uses that same one-time execution path.
+A wait keeps going when the account session is renewed, by itself or by another c6s
+command. It stops at once with `request_wait_authentication_required` when the profile is
+signed out or its session was revoked.
 Waiting never extends the immutable request or signed grant lifetime. V1 does
 not accept arbitrary callback URLs or callback shell commands.
 
