@@ -171,11 +171,16 @@ func (s *VaultService) ApplyAttachmentUpload(ctx context.Context, profile accoun
 	if plan.OrganizationID != profile.OrganizationID {
 		return s.applyOrganizationUpload(ctx, profile, token, plan)
 	}
+	// The check of the journal needs the keys that sealed it, so a change after this line can't mix them.
+	connection, err := s.Status(profile.ID)
+	if err != nil {
+		return AttachmentUploadResult{}, err
+	}
 	metadata, err := s.validateAttachmentUpload(profile, plan)
 	if err != nil {
 		return AttachmentUploadResult{}, err
 	}
-	if err := s.applyPreparedAttachment(ctx, profile, token, plan.VaultID, plan.Attachment); err != nil {
+	if err := s.applyPreparedAttachment(ctx, profile, token, connection.Generation, plan.VaultID, plan.Attachment); err != nil {
 		return AttachmentUploadResult{}, err
 	}
 	return AttachmentUploadResult{ID: plan.Attachment.ID, ItemID: plan.Attachment.ItemID, VaultID: plan.VaultID,

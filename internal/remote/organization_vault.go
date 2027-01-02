@@ -242,7 +242,7 @@ func (s *VaultService) openOrganizationVault(ctx context.Context, profile accoun
 		if opened {
 			break
 		}
-		if followed, err := s.followConversion(ctx, profile, token, connection); err != nil {
+		if followed, err := s.followKeys(ctx, profile, token, connection); err != nil {
 			return fail(err)
 		} else if !followed {
 			break

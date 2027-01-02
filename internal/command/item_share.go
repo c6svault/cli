@@ -67,9 +67,10 @@ func newItemShareRuntime(channel releasechannel.Channel, selector string, profil
 	}
 	profiles := account.NewFileStore(accountPath)
 	profiles.Select(selector)
+	vault := newRemoteVault(channel, profiles)
 	return itemShareRuntime{
-		profiles: profiles, tokens: account.NewRefreshingStore(profiles, keystore.NewSessionStore(channel), account.NewLoginService()), vault: newRemoteVault(channel, profiles),
-		actions:  remote.NewActionService(keystore.NewRemoteStateStore(channel), keystore.NewRemoteVaultStore(channel)),
+		profiles: profiles, tokens: account.NewRefreshingStore(profiles, keystore.NewSessionStore(channel), account.NewLoginService()), vault: vault,
+		actions:  remote.NewActionService(keystore.NewRemoteStateStore(channel), keystore.NewRemoteVaultStore(channel)).WithVault(vault),
 		defaults: defaults, wait: defaultApprovalWaitRuntime(),
 	}, nil
 }

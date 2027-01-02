@@ -206,7 +206,7 @@ func TestNativeHybridInteropCLI(t *testing.T) {
 			}
 			return nil
 		},
-		"/write": func(ctx context.Context, _ map[string]string) error {
+		"/write": func(ctx context.Context, in map[string]string) error {
 			before, err := vaults.MetadataItems(ctx, profile, token)
 			converted, err2 := vaults.Converted(profile.ID)
 			if err != nil || err2 != nil || !converted || len(before) == 0 {
@@ -231,8 +231,33 @@ func TestNativeHybridInteropCLI(t *testing.T) {
 			if _, err := vaults.ApplyAttachmentUpload(ctx, profile, token, upload); err != nil {
 				return errors.Join(errors.New("upload"), err)
 			}
-			close(done)
+			if in["more"] == "" {
+				close(done)
+			}
 			return nil
+		},
+		// After a key change (RFC 0039): this CLI takes the new keys by itself and writes with them.
+		"/follow": func(ctx context.Context, in map[string]string) error {
+			items, err := vaults.MetadataItems(ctx, profile, token)
+			if err != nil {
+				return errors.Join(errors.New("follow"), err)
+			}
+			for _, item := range items {
+				if item.ID != itemID {
+					continue
+				}
+				value, revision := in["value"], item.Revision
+				if _, err := vaults.ApplyChanges(ctx, profile, token, []actionintent.ItemChange{
+					{Op: "edit", ItemID: itemID, Revision: &revision, Fields: []actionintent.FieldChange{{ID: "fld_222222222222222222222222", Value: &value}}},
+				}); err != nil {
+					return errors.Join(errors.New("edit"), err)
+				}
+				if in["last"] != "" {
+					close(done)
+				}
+				return nil
+			}
+			return errors.New("the item is missing")
 		},
 	}
 	server := &http.Server{ReadHeaderTimeout: 2 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
