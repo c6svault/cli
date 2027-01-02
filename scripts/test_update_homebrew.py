@@ -32,7 +32,7 @@ class Update(unittest.TestCase):
 
     def test_beta_has_its_own_formula(self):
         self.assertEqual(homebrew.formula_name('v1.2.3-beta.1'), 'c6s-beta.rb')
-        self.assertEqual(homebrew.formula_name('v1.2.3'), 'c6s.rb')
+        self.assertEqual(homebrew.formula_name('v1.2.3'), 'c6s-cli.rb')
 
 
 if __name__ == '__main__':
