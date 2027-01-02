@@ -109,7 +109,7 @@ func TestRunRemoteAttachmentsJSONTellsAnEmptyFileFromAnUnknownSize(t *testing.T)
 		}
 		var stdout, stderr bytes.Buffer
 		code := runRemoteAttachments([]string{"list", item, "--json"}, &stdout, &stderr, profiles, tokens, attachmentMetadataFixture{values: []remote.AttachmentMetadata{file}})
-		if code != 0 || strings.Contains(stdout.String(), "plaintextLength") != known {
+		if code != 0 || strings.Contains(stdout.String(), "plaintextLength") != known || strings.Contains(stdout.String(), `"plaintextLength":0,`) != known {
 			t.Fatalf("known=%t code=%d stdout=%q stderr=%q", known, code, stdout.String(), stderr.String())
 		}
 	}
