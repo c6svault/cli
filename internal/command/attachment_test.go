@@ -32,7 +32,7 @@ func TestRunRemoteAttachmentsPrintsMetadataWithoutContents(t *testing.T) {
 	fixture := attachmentMetadataFixture{values: []remote.AttachmentMetadata{{
 		ID: "att_01ARZ3NDEKTSV4RRFFQ69G5FAV", ItemID: "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV",
 		Revision: 2, Filename: "AuthKey.p8", MediaType: "application/pkcs8",
-		PlaintextLength: 241, AgentPolicy: "approved_injection", State: "ready",
+		PlaintextLength: new(241), AgentPolicy: "approved_injection", State: "ready",
 	}}}
 	var stdout, stderr bytes.Buffer
 	code := runRemoteAttachments([]string{"list", fixture.values[0].ItemID}, &stdout, &stderr, profiles, tokens, fixture)
@@ -91,5 +91,26 @@ func TestAttachmentMetadataReadCancellation(t *testing.T) {
 				t.Fatal("expired request published data, retried or lost diagnostic")
 			}
 		})
+	}
+}
+
+func TestRunRemoteAttachmentsJSONTellsAnEmptyFileFromAnUnknownSize(t *testing.T) {
+	profiles := account.NewFileStore(filepath.Join(t.TempDir(), "accounts.json"))
+	profile, err := profiles.Upsert("https://c6s.example", "google", "work", "usr_test", "org_test", time.Now().Add(time.Hour), time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	tokens := &remotePolicyTokenStore{values: map[string][]byte{profile.ID: []byte("token")}}
+	item := "itm_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+	for _, known := range []bool{true, false} {
+		file := remote.AttachmentMetadata{ID: "att_01ARZ3NDEKTSV4RRFFQ69G5FAV", ItemID: item, Revision: 1, State: "ready"}
+		if known {
+			file.Filename, file.PlaintextLength = "empty.txt", new(0)
+		}
+		var stdout, stderr bytes.Buffer
+		code := runRemoteAttachments([]string{"list", item, "--json"}, &stdout, &stderr, profiles, tokens, attachmentMetadataFixture{values: []remote.AttachmentMetadata{file}})
+		if code != 0 || strings.Contains(stdout.String(), "plaintextLength") != known {
+			t.Fatalf("known=%t code=%d stdout=%q stderr=%q", known, code, stdout.String(), stderr.String())
+		}
 	}
 }

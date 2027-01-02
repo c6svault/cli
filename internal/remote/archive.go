@@ -101,8 +101,11 @@ func (s *VaultService) Archive(ctx context.Context, profile account.Profile, tok
 			if a.State != "ready" || seenFiles[a.ID] {
 				return result, ErrArchiveChanged
 			}
+			if a.PlaintextLength == nil {
+				return result, ErrRootless
+			}
 			seenFiles[a.ID] = true
-			if len(seenFiles) > vaultarchive.MaximumRecords || totalBytes+a.PlaintextLength > vaultarchive.MaximumPlaintext/2 {
+			if len(seenFiles) > vaultarchive.MaximumRecords || totalBytes+*a.PlaintextLength > vaultarchive.MaximumPlaintext/2 {
 				return result, vaultarchive.ErrInvalid
 			}
 			prepared, e := s.prepareAttachment(ctx, profile, token, item.ID, a.ID, a.Revision)
