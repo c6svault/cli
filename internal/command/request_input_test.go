@@ -163,6 +163,7 @@ func TestShortApprovedExecutionDiscardsOutputAndRejectsReplay(t *testing.T) {
 		intent, vault := syntheticInput()
 		intent.Process.Executable = executable
 		intent.Process.Arguments = []string{"-test.run=^TestShortInputProcessHelper$"}
+		recordFiles(t, &intent)
 		request := remote.ActionRequest{ID: "req_synthetic", State: "approved", GrantState: "available", ExpiresAt: time.Now().Add(time.Minute)}
 		actions := &lifecycleActions{value: value, requests: []remote.ActionRequest{request}, intents: map[string]actionintent.Intent{request.ID: intent}}
 		var out, stderr bytes.Buffer
