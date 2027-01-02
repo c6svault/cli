@@ -8,7 +8,7 @@ RELEASES = 'https://github.com/c6svault/cli/releases/download'
 
 
 def formula_name(version):
-    return 'c6s-beta.rb' if '-beta.' in version else 'c6s-cli.rb'
+    return 'c6s-beta.rb' if '-beta.' in version else 'c6s.rb'
 
 
 def update(text, version, checksums):
