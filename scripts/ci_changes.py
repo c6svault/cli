@@ -3,8 +3,8 @@
 
 usage: ci_changes.py BEFORE    prints code=true or code=false for the change from BEFORE to HEAD
 
-After a merge, main is compared with the commit that the pull request checked, so that only
-what it did not check runs again. Without a clear answer everything runs.
+After a merge, only the commits of main that the pull request's branch did not have count, because
+the pull request checked the rest. Without a clear answer everything runs.
 """
 import json
 import os
@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 # Only people and GitHub use these. THIRD_PARTY_NOTICES.md is not here, because packages contain it.
-NO_CODE_FILES = {'.gitignore', '.gitleaks.toml', '.gitleaksignore', '.github/CODEOWNERS', '.github/dependabot.yml',
+NO_CODE_FILES = {'.gitleaks.toml', '.gitleaksignore', '.github/CODEOWNERS', '.github/dependabot.yml',
                  'AGENTS.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'NOTICE', 'README.md', 'SECURITY.md'}
 NO_CODE_FOLDERS = ('docs/', '.github/ISSUE_TEMPLATE/')
 # The build caches are named after these. Only a run on main can save a cache for everyone.
@@ -20,22 +20,29 @@ CACHE_FILES = {'go.mod', 'go.sum', 'mise.toml'}
 
 
 def output(*command):
-    run = subprocess.run(command, capture_output=True, text=True)
-    return run.stdout if run.returncode == 0 else None
+    run = subprocess.run(command, capture_output=True)
+    return os.fsdecode(run.stdout) if run.returncode == 0 else None
+
+
+def names(*command):
+    """The files that a git command lists, both names of a moved one, or None where it fails."""
+    listed = output('git', *command, '--name-only', '--no-renames', '-z')
+    return None if listed is None else [name for name in listed.split('\0') if name]
 
 
 def files(base):
-    """The changed files, both names of a moved one, or None where git can't compare."""
-    if not base.strip('0'):
-        return None
-    names = output('git', 'diff', '--name-only', '--no-renames', '-z', base, 'HEAD', '--')
-    return None if names is None else [name for name in names.split('\0') if name]
+    return names('diff', base, 'HEAD') if base.strip('0') else None
 
 
-def affects_code(names):
-    return names is None or any(
+def files_of_other_commits(head):
+    """Each commit counts, so that a change and its later removal don't cancel each other out."""
+    return names('log', '--format=', f'{head}..HEAD^1')
+
+
+def affects_code(changed):
+    return changed is None or any(
         name not in NO_CODE_FILES and not name.startswith(NO_CODE_FOLDERS)
-        and not (name.startswith('internal/') and name.endswith('/README.md')) for name in names)
+        and not (name.startswith('internal/') and name.endswith('/README.md')) for name in changed)
 
 
 def checked_commit(api, commit):
@@ -53,13 +60,13 @@ def github(path):
     return None if answer is None else json.loads(answer)
 
 
-def needed(before, event, commit, api=github, compare=files, fetch=output):
-    names = compare(before)
-    if event == 'push' and affects_code(names) and names is not None and not CACHE_FILES.intersection(names):
+def needed(before, event, commit, api=github, compare=files, others=files_of_other_commits, fetch=output):
+    changed = compare(before)
+    if event == 'push' and changed is not None and not CACHE_FILES.intersection(changed):
         head = checked_commit(api, commit)
         if head and fetch('git', 'fetch', '--quiet', 'origin', head) is not None:
-            names = compare(head)
-    return affects_code(names)
+            changed = others(head)
+    return affects_code(changed)
 
 
 if __name__ == '__main__':

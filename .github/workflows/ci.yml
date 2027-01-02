@@ -83,6 +83,7 @@ jobs:
             ~/go/pkg/mod
             ~/.cache/go-build
           key: go-linux-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
+          restore-keys: go-linux-
 
       - name: Check
         if: steps.changes.outputs.code != 'false'
@@ -133,6 +134,7 @@ jobs:
             ~/go/pkg/mod
             ~/Library/Caches/go-build
           key: go-macos-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
+          restore-keys: go-macos-
 
       - name: Test
         run: make test TEST_FLAGS=-count=1
